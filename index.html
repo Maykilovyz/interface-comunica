@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo do novo fluxo · Comunica</title>
+<style>
+/* ===== Página de demonstração (fora do aparelho) ===== */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: #d9dee5; color: #1d2733;
+  font: 14px/1.4 system-ui, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 16px 40px;
+}
+.dev {
+  width: min(100%, 1100px); background: #fff; border: 1px solid #c3ccd6; border-radius: 12px;
+  padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+}
+.dev strong { width: 100%; font-size: 13px; color: #4a5866; font-weight: 600; }
+.dev-grupo { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dev-grupo > span { font-size: 12px; color: #5b6875; margin-right: 2px; }
+.dev button {
+  font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 7px;
+  border: 1px solid #b7c2ce; background: #f4f6f8; color: #1d2733; cursor: pointer;
+}
+.dev button[aria-pressed="true"] { background: #1d4f7a; border-color: #1d4f7a; color: #fff; }
+.dica { max-width: 1100px; font-size: 12.5px; color: #4a5866; text-align: center; margin: 0; }
+.dica kbd { background: #fff; border: 1px solid #b7c2ce; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+
+/* ===== Aparelho ===== */
+.device {
+  --escala: 1;
+  position: relative; flex: none;
+  width: 800px; height: 480px;
+  container: device / size;
+  font-size: calc(15px * var(--escala));
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--tinta);
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 10px #1c1f24, 0 22px 50px rgba(0,0,0,.28);
+}
+.device[data-tam="1024x600"] { width: 1024px; height: 600px; }
+.device[data-tam="375x667"]  { width: 375px;  height: 667px; }
+.device[data-tam="livre"]    { width: min(100%, 1400px); height: calc(100vh - 190px); min-height: 420px; }
+
+/* Cores por perfil e tema. Contornos com contraste >= 3:1 (WCAG 1.4.11). */
+.device[data-perfil="senior"][data-tema="escuro"] {
+  --bg1:#0b1f31; --bg2:#102f48; --sup:#17344d; --sup2:#1d4260; --borda:#5b84a6;
+  --tinta:#eff7ff; --tinta2:#b3cde4; --acento:#f7c94d; --acento-tinta:#10283d;
+  --perigo:#ff8a80; --perigo-tinta:#2b0705; --sim:#5cc28a; --nao:#ef7b7b; --alerta:#ffb15c; --foco:#ffe066;
+}
+.device[data-perfil="senior"][data-tema="claro"] {
+  --bg1:#d6ecff; --bg2:#f4faff; --sup:#ffffff; --sup2:#e7f2fc; --borda:#5f8fb8;
+  --tinta:#103d5d; --tinta2:#3d6684; --acento:#103d5d; --acento-tinta:#ffffff;
+  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#0067c5;
+}
+.device[data-perfil="junior"][data-tema="escuro"] {
+  --bg1:#241a4f; --bg2:#33236b; --sup:#3d2d80; --sup2:#4a3896; --borda:#9a8ae6;
+  --tinta:#fff8e7; --tinta2:#dcd2ff; --acento:#ffb703; --acento-tinta:#2b1b00;
+  --perigo:#ff9b93; --perigo-tinta:#2b0705; --sim:#6fd39a; --nao:#ff8f8f; --alerta:#ffc46b; --foco:#7df9ff;
+}
+.device[data-perfil="junior"][data-tema="claro"] {
+  --bg1:#ffeec2; --bg2:#fff9ea; --sup:#ffffff; --sup2:#fff3d6; --borda:#b7791f;
+  --tinta:#3b2600; --tinta2:#6e5420; --acento:#c2410c; --acento-tinta:#ffffff;
+  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#2563eb;
+}
+.device[data-perfil="junior"] .b { border-radius: 1.3em; }
+
+#app { position: absolute; inset: 0; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ===== Botão base: alvo de no mínimo ~64 px ===== */
+.b {
+  font: inherit; color: var(--tinta); background: var(--sup);
+  border: 2px solid var(--borda); border-radius: 1em;
+  min-height: 4.3em; padding: .3em .6em; font-weight: 750;
+  display: flex; align-items: center; justify-content: center; gap: .45em; text-align: center;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  line-height: 1.15; overflow-wrap: normal; word-break: normal; hyphens: manual;
+  transition: transform .08s ease;
+}
+.b:active { transform: scale(.97); }
+.b[aria-disabled="true"] { opacity: .42; cursor: default; }
+.b:focus { outline: none; }
+.b:focus-visible { outline: .25em solid var(--foco); outline-offset: .15em; }
+.ico { font-size: 1.7em; line-height: 1; }
+.b small { font-weight: 600; font-size: .78em; color: var(--tinta2); }
+
+/* Varredura por blocos */
+.scan-grupo { outline: .28em dashed var(--foco) !important; outline-offset: .3em; border-radius: 1em; }
+.scan-item  { outline: .3em solid var(--foco) !important; outline-offset: .15em;
+              box-shadow: 0 0 0 .55em color-mix(in srgb, var(--foco) 35%, transparent); }
+
+/* ===== Tela COMUNICAR ===== */
+.com {
+  height: 100%; display: grid; gap: .75em; padding: .75em;
+  grid-template-columns: 13em minmax(0, 1fr) 9.5em;
+  grid-template-rows: 4.6em minmax(0, 1fr);
+  grid-template-areas: "menu frase falar" "rap modo edit";
+}
+.c-menu { grid-area: menu; flex-direction: column; gap: .1em; }
+.c-menu .rot { font-size: 1.1em; }
+.c-frase {
+  grid-area: frase; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: .4em;
+  padding: .35em .7em; overflow: auto; background: var(--sup2);
+  border: 2px solid var(--borda); border-radius: 1em; min-width: 0;
+}
+.chip { display: inline-flex; align-items: center; gap: .3em; background: var(--sup); border: 2px solid var(--borda);
+        border-radius: .7em; padding: .2em .6em; font-weight: 800; font-size: 1.15em; }
+.chip .ico { font-size: 1.1em; }
+.chip.novo { animation: pop .28s ease-out; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.frase-vazia { color: var(--tinta2); font-weight: 600; }
+.selo-falado { font-size: .85em; font-weight: 800; color: var(--sim); margin-left: .2em; }
+.c-frase.exibindo { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); }
+.exibe-texto { font-size: 1.45em; font-weight: 900; line-height: 1.15; }
+.c-falar { grid-area: falar; background: var(--acento); color: var(--acento-tinta); border-color: var(--acento); font-size: 1.2em; font-weight: 900; letter-spacing: .03em; }
+.c-falar[aria-disabled="true"] { background: var(--sup); color: var(--tinta); border-color: var(--borda); opacity: .5; }
+.c-falar.parar { background: var(--sup); color: var(--tinta); border: .18em solid var(--acento); }
+.c-rapidas { grid-area: rap; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(4.3em, 1fr)); gap: .6em; min-height: 0; }
+.rap { flex-direction: column; gap: .2em; font-size: .95em; padding: .3em .25em; }
+.rap .txt { font-size: 1.02em; }
+.tom-sim    { background: color-mix(in srgb, var(--sim) 18%, var(--sup));    border-color: var(--sim); }
+.tom-nao    { background: color-mix(in srgb, var(--nao) 18%, var(--sup));    border-color: var(--nao); }
+.tom-alerta { border-color: var(--alerta); border-width: .18em; }
+.c-modo {
+  grid-area: modo; container: modo / size; min-height: 0; min-width: 0;
+  background: color-mix(in srgb, var(--sup) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--borda) 55%, transparent); border-radius: 1.2em; padding: .6em;
+}
+.c-edit { grid-area: edit; display: flex; flex-direction: column; gap: .6em; min-height: 0; }
+.c-edit .b { font-size: .95em; }
+.c-edit .esp { flex: 1; min-height: .4em; }
+.limpar { color: var(--perigo); border-color: var(--perigo); background: transparent; }
+
+@container device (orientation: portrait) {
+  .com {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 4.3em auto auto minmax(0, 1fr) 4.3em;
+    grid-template-areas: "menu falar" "frase frase" "rap rap" "modo modo" "edit edit";
+  }
+  .c-frase { min-height: 4.3em; }
+  .c-rapidas { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 4.3em); }
+  .rap { flex-direction: row; }
+  .rap .ico { font-size: 1.3em; }
+  .c-edit { flex-direction: row; }
+  .c-edit .b { flex: 0 1 7.5em; font-size: .85em; }
+}
+
+/* Carrossel */
+.car { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; }
+.sobretitulo { font-weight: 800; letter-spacing: .08em; color: var(--tinta2); font-size: .85em; text-transform: uppercase; }
+.car-linha { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: .6em; }
+.car-seta { width: 4.4em; flex: none; }
+.car-seta span { font-size: 2em; line-height: 1; }
+.car-lado {
+  flex: 0 1 6.5em; height: 55%; flex-direction: column; gap: .2em; opacity: .7; border-style: dashed;
+}
+.car-card { flex: 0 1 13em; height: min(100%, 12em); flex-direction: column; gap: .3em; border-width: .2em; border-color: var(--acento); }
+.car-card .ico { font-size: 3em; }
+.car-card .txt { font-size: 1.55em; font-weight: 900; }
+.car-pos { color: var(--tinta2); font-size: .8em; font-weight: 700; }
+@container modo (max-width: 31em) { .car-lado { display: none; } }
+
+/* Teclado circular */
+.roda-wrap { height: 100%; display: flex; align-items: center; justify-content: center; gap: .7em; }
+.roda {
+  --d: min(calc(100cqw - 7.6em), 100cqh);
+  position: relative; flex: none; width: var(--d); height: var(--d); border-radius: 50%;
+  background: radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--borda) 22%, transparent) 31%, transparent 70%);
+}
+.roda[data-n="6"] { --w: .29; --h: .2;  --r: .35; }
+.roda[data-n="8"] { --w: .23; --h: .17; --r: .36; }
+.roda-tecla {
+  --a: calc(360deg / var(--n) * var(--i) - 90deg);
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--d) * var(--w)); height: calc(var(--d) * var(--h)); min-height: 0; padding: .15em;
+  font-size: max(12px, calc(var(--d) * .05)); border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(var(--a)) translate(calc(var(--d) * var(--r))) rotate(calc(var(--a) * -1));
+}
+.roda-tecla:active { transform: translate(-50%, -50%) rotate(var(--a)) translate(calc(var(--d) * var(--r))) rotate(calc(var(--a) * -1)) scale(.95); }
+.roda-centro {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: calc(var(--d) * .27); height: calc(var(--d) * .27); min-height: 0; border-radius: 50%;
+  flex-direction: column; gap: 0; font-size: max(11px, calc(var(--d) * .042)); padding: .2em;
+}
+.roda-centro:active { transform: translate(-50%, -50%) scale(.95); }
+.roda-sat { display: flex; flex-direction: column; gap: .6em; width: 6.8em; flex: none; }
+.roda-sat .b { font-size: .9em; }
+@container modo (max-aspect-ratio: 1/1) {
+  .roda-wrap { flex-direction: column; }
+  .roda { --d: min(100cqw, calc(100cqh - 5em)); }
+  .roda-sat { flex-direction: row; width: 100%; }
+  .roda-sat .b { flex: 1; }
+}
+
+/* Prancha */
+.pr { height: 100%; overflow: auto; display: grid; gap: .6em; align-content: start;
+      grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr)); grid-auto-rows: minmax(4.6em, 8em); }
+.pr-tile { flex-direction: column; gap: .25em; padding: .3em .25em; font-size: .93em; }
+.pr-voltar { border-style: dashed; background: transparent; }
+.pr .sobretitulo { grid-column: 1 / -1; align-self: end; min-height: 0; }
+.pr:has(.sobretitulo) { grid-template-rows: 1.2em; }
+
+/* ===== Telas secundárias (padrão único) ===== */
+.tela { height: 100%; display: flex; flex-direction: column; }
+.cab { display: flex; align-items: center; gap: 1em; padding: .75em; flex: none; }
+.cab h1 { margin: 0; font-size: 1.35em; }
+.btn-voltar, .btn-menu { min-width: 9em; font-size: 1.05em; }
+.corpo { flex: 1; min-height: 0; overflow: auto; padding: 0 .75em .9em; display: flex; flex-direction: column; gap: 1.1em; }
+.secao h2 { font-size: .85em; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta2); margin: .2em 0 .55em; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: .75em; }
+.grade .b { justify-content: flex-start; padding: .3em 1em; text-align: left; }
+.opcoes { display: flex; flex-wrap: wrap; gap: .6em; }
+.opcoes .b { min-width: 6.5em; padding: .3em 1em; }
+.b[aria-pressed="true"] { background: var(--acento); color: var(--acento-tinta); border-color: var(--acento); }
+.ajuste { background: var(--sup2); border-radius: 1em; padding: .8em; display: flex; flex-direction: column; gap: .55em; }
+.ajuste > div:first-child { font-weight: 800; }
+.ajuste small { display: block; color: var(--tinta2); font-weight: 500; }
+.fav-linha { display: flex; gap: 1.8em; }
+.fav-falar { flex: 1; justify-content: flex-start; padding: .3em 1em; text-align: left; }
+.fav-rem { min-width: 7.5em; color: var(--perigo); border-color: var(--perigo); background: transparent; }
+.aviso-tela { background: var(--sup2); border: 2px dashed var(--borda); border-radius: 1em; padding: 1.2em; font-size: 1.05em; }
+
+/* Início simples (opção B) */
+.ini-corpo { flex: 1; min-height: 0; display: grid; gap: .75em; padding: 0 .75em .75em; grid-template-columns: 1.15fr 1fr; }
+.ini-com { background: var(--acento); color: var(--acento-tinta); border-color: var(--acento); flex-direction: column; gap: .3em; font-size: 1.15em; }
+.ini-com .ico { font-size: 2.6em; }
+.ini-com strong { font-size: 1.35em; font-weight: 900; }
+.ini-com small { color: inherit; opacity: .85; }
+.ini-corpo .c-rapidas { grid-area: auto; }
+@container device (orientation: portrait) {
+  .ini-corpo { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+}
+
+/* Diálogo de confirmação */
+.dlg-fundo { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 1em; }
+.dlg { width: min(30em, 100%); background: var(--sup); border: 2px solid var(--borda); border-radius: 1.2em; padding: 1.3em; display: flex; flex-direction: column; gap: 1.2em; }
+.dlg h2 { margin: 0; font-size: 1.3em; font-weight: 850; text-align: center; }
+.dlg p { margin: 0; text-align: center; color: var(--tinta2); font-weight: 600; }
+.dlg-bts { display: flex; gap: 2.5em; }
+.dlg-bts .b { flex: 1; }
+.perigo-cheio { background: var(--perigo); border-color: var(--perigo); color: var(--perigo-tinta); }
+
+/* Aviso curto (só para confirmações; a fala aparece na barra da frase) */
+.aviso {
+  position: absolute; left: 50%; bottom: .9em; transform: translateX(-50%); z-index: 20;
+  max-width: 92%; padding: .65em 1.2em; border-radius: 1em; pointer-events: none;
+  background: var(--tinta); color: var(--bg1); font-weight: 850; font-size: 1.1em; text-align: center;
+  box-shadow: 0 8px 22px rgba(0,0,0,.35); transition: opacity .2s; opacity: 0;
+}
+.aviso.ver { opacity: 1; }
+
+/* Modo só figuras (não letrado): textos das palavras somem da tela, mas continuam para leitores de tela */
+.device[data-figuras="1"] .rap .txt,
+.device[data-figuras="1"] .pr-tile .txt,
+.device[data-figuras="1"] .car-card .txt,
+.device[data-figuras="1"] .car-lado .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.device[data-figuras="1"] .rap .ico,
+.device[data-figuras="1"] .pr-tile .ico { font-size: 2.4em; }
+.device[data-figuras="1"] .car-card .ico { font-size: 4.5em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="dev" id="dev">
+  <strong>Protótipo do novo fluxo (versão 2). Os controles cinza são só para a demonstração e não fazem parte do app.</strong>
+  <div class="dev-grupo"><span>Tela:</span>
+    <button data-dev="tam:800x480">7" (800×480)</button>
+    <button data-dev="tam:1024x600">Tablet (1024×600)</button>
+    <button data-dev="tam:375x667">Celular</button>
+    <button data-dev="tam:livre">Janela toda</button>
+  </div>
+  <div class="dev-grupo"><span>Perfil:</span>
+    <button data-dev="perfil:senior">Sênior</button>
+    <button data-dev="perfil:junior">Júnior</button>
+  </div>
+  <div class="dev-grupo"><span>Tema:</span>
+    <button data-dev="tema:escuro">Escuro</button>
+    <button data-dev="tema:claro">Claro</button>
+  </div>
+  <div class="dev-grupo"><span>Leitura:</span>
+    <button data-dev="figuras:0">Com texto</button>
+    <button data-dev="figuras:1">Só figuras</button>
+  </div>
+  <div class="dev-grupo"><span>App abre em:</span>
+    <button data-dev="abrirEm:comunicar">A) Direto em Comunicar</button>
+    <button data-dev="abrirEm:inicio">B) Início simples</button>
+  </div>
+  <div class="dev-grupo"><span>Modo:</span>
+    <button data-dev="modo:carrossel">Carrossel</button>
+    <button data-dev="modo:roda">Teclado circular</button>
+    <button data-dev="modo:prancha">Prancha</button>
+  </div>
+  <div class="dev-grupo"><span>Varredura:</span>
+    <button data-dev="varredura:0">Desligada</button>
+    <button data-dev="varredura:1">Por blocos</button>
+  </div>
+  <div class="dev-grupo"><button data-dev="reiniciar">↺ Reabrir o app</button></div>
+</div>
+
+<div class="device" id="device" data-tam="800x480" data-perfil="senior" data-tema="escuro" data-figuras="0">
+  <div id="app" role="main"></div>
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+</div>
+
+<p class="dica">
+  Toque ou clique normalmente. Joystick (simulado pelo teclado): <kbd>setas</kbd> andam pela tela, <kbd>Enter</kbd> escolhe,
+  <kbd>Esc</kbd> volta. Gamepad USB também funciona (analógico, botão A e botão B).
+  Com a varredura ligada, <kbd>Espaço</kbd> é o acionador.
+</p>
+
+<script>
+'use strict';
+
+/* ---------------- Dados de exemplo ---------------- */
+const RAPIDAS = [
+  { id: 'sim', label: 'Sim', fala: 'Sim', ico: '👍', tom: 'sim' },
+  { id: 'nao', label: 'Não', fala: 'Não', ico: '👎', tom: 'nao' },
+  { id: 'ajuda', label: 'Ajuda', fala: 'Preciso de ajuda', ico: '🙋', tom: 'alerta' },
+  { id: 'dor', label: 'Dor', fala: 'Estou com dor', ico: '🤕', tom: 'alerta' },
+  { id: 'agua', label: 'Água', fala: 'Quero água', ico: '💧' },
+  { id: 'banheiro', label: 'Banheiro', fala: 'Preciso ir ao banheiro', ico: '🚻' }
+];
+
+const ICO = {
+  'Eu': '🙋', 'Você': '👉', 'Quero': '🤲', 'Quer': '🤲', 'Preciso': '❗', 'Estou': '🧍', 'Gosto': '❤️', 'Vou': '🚶',
+  'Não': '👎', 'Sim': '👍', 'Água': '💧', 'Comer': '🍽️', 'Banheiro': '🚻', 'Ajuda': '🙋', 'Descansar': '🛋️',
+  'Dormir': '😴', 'Sair': '🚪', 'Remédio': '💊', 'Mudar de posição': '🔄', 'Bem': '🙂', 'Cansado': '🥱',
+  'Com dor': '🤕', 'Com fome': '😋', 'Com sede': '🥤', 'Feliz': '😄', 'Triste': '😢', 'Com medo': '😨',
+  'Mãe': '👩', 'Pai': '👨', 'Amigo': '🧑‍🤝‍🧑', 'Professor': '🧑‍🏫', 'Médico': '🧑‍⚕️', 'Enfermeiro': '💉',
+  'Casa': '🏠', 'Escola': '🏫', 'Quarto': '🛏️', 'Hospital': '🏥', 'Brincar': '🧸', 'Assistir': '📺',
+  'Ouvir música': '🎵', 'Passear': '🌳', 'Pode': '🙏', 'Ajudar': '🤝', 'Repetir': '🔁', 'Esperar': '⏳',
+  'Por favor': '🙏', 'Obrigado': '💚', 'Agora': '⏱️', 'Depois': '⏭️', 'Mais': '➕', 'Pare': '✋',
+  'Para casa': '🏠', 'Entendi': '💡', 'Sei': '🤔', 'Está': '🧍', 'Vai': '🚶', 'Gosta': '❤️'
+};
+
+const CATEGORIAS = [
+  { id: 'basico', label: 'Básico', ico: '💬', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
+  { id: 'necessidades', label: 'Necessidades', ico: '🧺', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
+  { id: 'sentimentos', label: 'Sentimentos', ico: '😊', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
+  { id: 'pessoas', label: 'Pessoas', ico: '👪', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
+  { id: 'lugares', label: 'Lugares', ico: '📍', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
+  { id: 'atividades', label: 'Atividades', ico: '🎈', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
+];
+
+const PROXIMAS = {
+  '': ['Eu', 'Quero', 'Preciso', 'Estou', 'Você', 'Não', 'Sim', 'Pare'],
+  'eu': ['Quero', 'Preciso', 'Estou', 'Gosto', 'Vou', 'Não'],
+  'você': ['Quer', 'Pode', 'Está', 'Vai', 'Gosta'],
+  'quero': ['Água', 'Comer', 'Banheiro', 'Descansar', 'Dormir', 'Sair', 'Brincar', 'Assistir', 'Ouvir música', 'Passear'],
+  'quer': ['Água', 'Comer', 'Brincar', 'Passear', 'Sair'],
+  'preciso': ['Ajuda', 'Água', 'Banheiro', 'Remédio', 'Descansar', 'Mudar de posição'],
+  'estou': ['Bem', 'Cansado', 'Com dor', 'Com fome', 'Com sede', 'Feliz', 'Triste', 'Com medo'],
+  'gosto': ['Brincar', 'Passear', 'Ouvir música', 'Assistir'],
+  'vou': ['Para casa', 'Dormir', 'Sair', 'Passear'],
+  'não': ['Quero', 'Gosto', 'Entendi', 'Sei'],
+  'pode': ['Ajudar', 'Repetir', 'Esperar'],
+  '_': ['Por favor', 'Obrigado', 'Agora', 'Depois', 'Mais', 'Pare']
+};
+
+/* ---------------- Estado ---------------- */
+const S = {
+  tela: 'comunicar', hist: [], perfil: 'senior', tema: 'escuro', tam: '800x480', figuras: '0',
+  abrirEm: 'comunicar', modoPadrao: 'carrossel', modo: 'carrossel',
+  frase: [], falada: false, car: 0, rodaPag: 0, rodaN: 8, rodaDoInicio: false, cat: null,
+  favs: ['Eu quero água', 'Estou com dor', 'Obrigado'],
+  escala: 1, debounce: 0, falarPalavra: true, novaAposFalar: true, lerDestaque: false,
+  varredura: false, velocidade: 1500,
+  dialogo: null, foco: {}, falando: false, exibindo: null, animarUltimo: false
+};
+
+(function lerUrl() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('tam')) S.tam = p.get('tam');
+  if (p.get('perfil')) S.perfil = p.get('perfil');
+  if (p.get('tema')) S.tema = p.get('tema');
+  if (p.get('figuras') === '1') { S.figuras = '1'; S.lerDestaque = true; }
+  if (p.get('modo')) S.modo = S.modoPadrao = p.get('modo');
+  if (p.get('abrir')) S.abrirEm = p.get('abrir');
+  S.tela = p.get('tela') || S.abrirEm;
+  if (p.get('frase')) S.frase = p.get('frase').split(',');
+  if (p.get('cat')) S.cat = p.get('cat');
+  if (p.get('varredura') === '1') S.varredura = true;
+})();
+
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const device = $('#device');
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const nomeModo = m => ({ carrossel: 'Carrossel', roda: 'Teclado circular', prancha: 'Prancha' })[m];
+const textoFrase = () => S.frase.map((w, i) => (i ? w.toLowerCase() : w)).join(' ');
+
+/* ---------------- Voz ---------------- */
+function vozPt() { return speechSynthesis.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('pt')); }
+let fimFalaTimer;
+// Mensagem para o interlocutor: aparece grande na barra da frase enquanto é falada.
+const EXIBIR_MIN_MS = 2500; // a mensagem fica legível para o interlocutor mesmo se a voz falhar ou for curta
+function falarMensagem(texto) {
+  if (!texto) return;
+  S.falando = true; S.exibindo = texto; atualizarBarra();
+  const inicio = performance.now();
+  const encerrar = () => { clearTimeout(fimFalaTimer); if (!S.falando) return; S.falando = false; S.exibindo = null; atualizarBarra(); };
+  const terminar = () => {
+    const falta = EXIBIR_MIN_MS - (performance.now() - inicio);
+    if (falta > 0) { clearTimeout(fimFalaTimer); fimFalaTimer = setTimeout(encerrar, falta); } else encerrar();
+  };
+  clearTimeout(fimFalaTimer);
+  fimFalaTimer = setTimeout(encerrar, Math.max(EXIBIR_MIN_MS, texto.length * 110)); // garante a volta mesmo sem voz instalada
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'pt-BR'; u.rate = 0.9;
+  const v = vozPt(); if (v) u.voice = v;
+  u.onend = terminar; u.onerror = terminar;
+  speechSynthesis.speak(u);
+}
+// Palavra escolhida ou leitura do destaque: curta e sem ocupar a barra.
+function falarCurto(texto, volume = 1) {
+  if (!texto || !('speechSynthesis' in window) || S.falando) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'pt-BR'; u.rate = 1; u.volume = volume;
+  const v = vozPt(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function pararFala() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  clearTimeout(fimFalaTimer);
+  S.falando = false; S.exibindo = null; atualizarBarra();
+}
+let avisoTimer;
+function aviso(texto) {
+  const el = $('#aviso');
+  el.textContent = texto; el.classList.add('ver');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => el.classList.remove('ver'), 2200);
+}
+function nomeDe(el) {
+  if (!el) return '';
+  if (el.dataset.nome) return el.dataset.nome;
+  return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+/* ---------------- Pedaços de tela ---------------- */
+const btn = (act, arg, conteudo, cls = '', extra = '') =>
+  `<button type="button" class="b ${cls}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''} ${extra}>${conteudo}</button>`;
+const icoTxt = (ico, txt) => `<span class="ico" aria-hidden="true">${ico || ''}</span><span class="txt">${esc(txt)}</span>`;
+
+const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-nome="Frases rápidas" aria-label="Frases rápidas">${RAPIDAS.map(r =>
+  btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
+).join('')}</div>`;
+
+const cabecalho = (titulo, scan = 1) =>
+  `<header class="cab">${btn('voltar', null, '← Voltar', 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1></header>`;
+
+function sugestoes() {
+  const ultima = (S.rodaDoInicio || S.falada) ? '' : (S.frase[S.frase.length - 1] || '').toLowerCase();
+  return PROXIMAS[ultima] || PROXIMAS._;
+}
+
+function modoCarrossel() {
+  const lista = sugestoes();
+  const n = lista.length;
+  const i = ((S.car % n) + n) % n;
+  const ant = lista[(i - 1 + n) % n], atual = lista[i], prox = lista[(i + 1) % n];
+  const lado = (w, dir) => btn(dir, null, icoTxt(ICO[w], w), 'car-lado', `aria-label="${dir === 'carAnt' ? 'Mostrar' : 'Mostrar'} ${esc(w)}" tabindex="-1"`);
+  const novaFrase = !S.frase.length || S.falada;
+  return `<div class="car">
+    <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
+    <div class="car-linha">
+      ${btn('carAnt', null, '<span aria-hidden="true">‹</span>', 'car-seta', 'aria-label="Palavra anterior"')}
+      ${lado(ant, 'carAnt')}
+      ${btn('add', atual, `${icoTxt(ICO[atual], atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
+      ${lado(prox, 'carProx')}
+      ${btn('carProx', null, '<span aria-hidden="true">›</span>', 'car-seta', 'aria-label="Próxima palavra"')}
+    </div>
+  </div>`;
+}
+
+function modoRoda() {
+  const base = sugestoes();
+  const n = Math.min(S.rodaN, base.length);
+  const ini = (S.rodaPag * n) % base.length;
+  const palavras = Array.from({ length: n }, (_, k) => base[(ini + k) % base.length]);
+  const nGeo = n <= 6 ? 6 : 8;
+  return `<div class="roda-wrap">
+    <div class="roda" data-n="${nGeo}" style="--n:${n}">
+      ${palavras.map((w, k) => btn('add', w, esc(w), 'roda-tecla', `style="--i:${k}"`)).join('')}
+      ${btn('rodaInicio', null, '<span aria-hidden="true">⟲</span><span>Palavras iniciais</span>', 'roda-centro')}
+    </div>
+    <div class="roda-sat">
+      ${btn('rodaMais', null, '↻ Mais palavras')}
+      ${btn('rodaLetras', null, 'Aa Letras')}
+      ${btn('corrigir', null, '✓ Corrigir frase')}
+    </div>
+  </div>`;
+}
+
+function modoPrancha() {
+  if (!S.cat) {
+    return `<div class="pr">
+      ${btn('cat', 'fav', icoTxt('⭐', 'Favoritas'), 'pr-tile')}
+      ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.ico, c.label), 'pr-tile')).join('')}
+    </div>`;
+  }
+  const nome = S.cat === 'fav' ? 'Favoritas' : CATEGORIAS.find(x => x.id === S.cat).label;
+  const voltar = btn('catVoltar', null, icoTxt('←', 'Categorias'), 'pr-tile pr-voltar', 'aria-label="Voltar às categorias"');
+  const titulo = `<div class="sobretitulo" aria-hidden="true">${nome}</div>`;
+  if (S.cat === 'fav') {
+    return `<div class="pr">${titulo}${voltar}${S.favs.map(f => btn('favFalar', f, icoTxt('🔊', f), 'pr-tile', `aria-label="Falar: ${esc(f)}"`)).join('')}</div>`;
+  }
+  const c = CATEGORIAS.find(x => x.id === S.cat);
+  return `<div class="pr">${titulo}${voltar}${c.palavras.map(w => btn('add', w, icoTxt(ICO[w], w), 'pr-tile')).join('')}</div>`;
+}
+
+/* ---------------- Barra da frase (atualiza sem redesenhar a tela) ---------------- */
+function barraHtml() {
+  if (S.exibindo) return `<span class="exibe-texto">🔊 ${esc(S.exibindo)}</span>`;
+  if (!S.frase.length) return `<span class="frase-vazia">Escolha palavras para montar uma frase</span>`;
+  const chips = S.frase.map((w, i) => `<span class="chip${S.animarUltimo && i === S.frase.length - 1 ? ' novo' : ''}">${ICO[w] ? `<span class="ico" aria-hidden="true">${ICO[w]}</span>` : ''}${esc(w)}</span>`).join('');
+  return chips + (S.falada ? `<span class="selo-falado">✓ falado</span>` : '');
+}
+function falarBtnEstado() {
+  if (S.falando) return { act: 'parar', html: '■ PARAR', cls: 'parar', off: false, label: 'Parar a fala' };
+  return { act: 'falar', html: '🔊 FALAR', cls: '', off: !S.frase.length, label: S.frase.length ? `Falar: ${textoFrase()}` : 'Falar' };
+}
+function atualizarBarra() {
+  const barra = $('.c-frase', app);
+  if (barra) {
+    barra.innerHTML = barraHtml();
+    barra.classList.toggle('exibindo', Boolean(S.exibindo));
+    barra.scrollTop = barra.scrollHeight;
+  }
+  const f = $('.c-falar', app);
+  if (f) {
+    const e = falarBtnEstado();
+    f.dataset.act = e.act; f.innerHTML = e.html;
+    f.classList.toggle('parar', e.cls === 'parar');
+    f.setAttribute('aria-label', e.label);
+    if (e.off) f.setAttribute('aria-disabled', 'true'); else f.removeAttribute('aria-disabled');
+  }
+}
+
+/* ---------------- Telas ---------------- */
+function telaComunicar() {
+  const vazia = !S.frase.length;
+  const modo = { carrossel: modoCarrossel, roda: modoRoda, prancha: modoPrancha }[S.modo]();
+  const e = falarBtnEstado();
+  return `<div class="com">
+    <h1 class="sr">Comunicar</h1>
+    ${btn('go', 'menu', '<span class="rot">☰ Menu</span><small>Modos e ajustes</small>', 'c-menu', 'data-scan="5" data-nome="Menu"')}
+    <div class="c-frase${S.exibindo ? ' exibindo' : ''}" aria-label="Minha frase" aria-live="polite">${barraHtml()}</div>
+    ${btn(e.act, null, e.html, `c-falar ${e.cls}`, `data-scan="1" data-nome="Falar" aria-label="${esc(e.label)}" ${e.off ? 'aria-disabled="true"' : ''}`)}
+    ${rapidasHtml(2)}
+    <section class="c-modo" data-scan="3" data-nome="Palavras" aria-label="${nomeModo(S.modo)}">${modo}</section>
+    <div class="c-edit" data-scan="4" data-nome="Editar frase">
+      ${btn('apagar', null, '⌫ Apagar palavra', '', vazia ? 'aria-disabled="true"' : '')}
+      ${btn('salvar', null, '★ Salvar frase', '', vazia ? 'aria-disabled="true"' : '')}
+      <div class="esp"></div>
+      ${btn('limpar', null, '🗑 Limpar frase', 'limpar', vazia ? 'aria-disabled="true"' : '')}
+    </div>
+  </div>`;
+}
+
+function telaInicio() {
+  return `<div class="tela">
+    <header class="cab">${btn('go', 'menu', '☰ Menu', 'btn-menu', 'data-scan="3" data-nome="Menu"')}<h1>${S.perfil === 'junior' ? 'Comunica Júnior' : 'Comunica'}</h1></header>
+    <div class="ini-corpo">
+      ${btn('go', 'comunicar', `<span class="ico" aria-hidden="true">💬</span><strong>Comunicar agora</strong><small>Abre no ${nomeModo(S.modoPadrao)}</small>`, 'ini-com', 'data-scan="1" data-nome="Comunicar agora"')}
+      ${rapidasHtml(2)}
+    </div>
+  </div>`;
+}
+
+function telaMenu() {
+  const modo = m => btn('modo', m, nomeModo(m), '', `aria-pressed="${S.modo === m}"`);
+  const item = (destino, ico, txt) => btn('go', destino, `<span class="ico" aria-hidden="true">${ico}</span>${txt}`);
+  return `<div class="tela">${cabecalho('Menu')}
+    <div class="corpo">
+      <section class="secao" data-scan="2" data-nome="Modo de comunicar"><h2>Comunicar com</h2>
+        <div class="opcoes">${modo('carrossel')}${modo('roda')}${modo('prancha')}</div>
+      </section>
+      <section class="secao" data-scan="3" data-nome="Para o cuidador"><h2>Para o cuidador</h2>
+        <div class="grade">
+          ${item('favoritos', '⭐', 'Favoritas')}
+          ${item('personalizar', '✏️', 'Personalizar palavras')}
+          ${item('ajustes', '⚙️', 'Ajustes')}
+          ${item('desafio', '🎯', S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação')}
+          ${item('perfil', '👤', 'Perfil')}
+          ${item('versao', '🖼️', 'Versão com figuras')}
+          ${item('sobre', 'ℹ️', 'Sobre o Comunica')}
+        </div>
+      </section>
+    </div></div>`;
+}
+
+function telaAjustes() {
+  const op = (chave, valor, texto, atual) => btn('set', `${chave}:${valor}`, texto, '', `aria-pressed="${String(atual) === String(valor)}"`);
+  const sn = (chave) => op(chave, 'true', 'Sim', S[chave]) + op(chave, 'false', 'Não', S[chave]);
+  const linha = (titulo, sub, opcoes, scan) => `<div class="ajuste" data-scan="${scan}" data-nome="${esc(titulo)}"><div>${titulo}${sub ? `<small>${sub}</small>` : ''}</div><div class="opcoes">${opcoes}</div></div>`;
+  return `<div class="tela">${cabecalho('Ajustes')}
+    <div class="corpo">
+      <section class="secao"><h2>Comunicação</h2>
+        ${linha('O app abre em', '', op('abrirEm', 'comunicar', 'Comunicar', S.abrirEm) + op('abrirEm', 'inicio', 'Início simples', S.abrirEm), 2)}
+        ${linha('Modo padrão', 'O modo que aparece ao abrir', op('modoPadrao', 'carrossel', 'Carrossel', S.modoPadrao) + op('modoPadrao', 'roda', 'Teclado circular', S.modoPadrao) + op('modoPadrao', 'prancha', 'Prancha', S.modoPadrao), 3)}
+        ${linha('Depois de falar, começar frase nova', 'A frase falada continua na tela para quem está ouvindo; a próxima palavra começa outra frase', sn('novaAposFalar'), 4)}
+        ${linha('Falar cada palavra ao escolher', '', sn('falarPalavra'), 5)}
+        <div class="ajuste"><div>Frases rápidas<small>${RAPIDAS.map(r => r.label).join(' · ')}. A edição entra na versão real.</small></div></div>
+      </section>
+      <section class="secao"><h2>Tela</h2>
+        ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 6)}
+        ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 7)}
+      </section>
+      <section class="secao"><h2>Acesso motor</h2>
+        ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 8)}
+        ${linha('Varredura', 'O destaque passa pelos blocos; o acionador escolhe', op('varredura', 'false', 'Desligada', S.varredura) + op('varredura', 'true', 'Por blocos', S.varredura), 9)}
+        ${linha('Velocidade da varredura', 'Tempo em cada bloco ou botão', op('velocidade', '1000', '1 s', S.velocidade) + op('velocidade', '1500', '1,5 s', S.velocidade) + op('velocidade', '2000', '2 s', S.velocidade) + op('velocidade', '3000', '3 s', S.velocidade), 10)}
+        ${linha('Ler o destaque em voz baixa', 'Diz o nome do bloco ou botão destacado pela varredura ou pelo joystick', sn('lerDestaque'), 11)}
+      </section>
+    </div></div>`;
+}
+
+function telaFavoritos() {
+  const lista = S.favs.length
+    ? S.favs.map((f, i) => `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(f)}">${btn('favFalar', f, `🔊 ${esc(f)}`, 'fav-falar', `aria-label="Falar: ${esc(f)}"`)}${btn('favRemover', i, 'Remover', 'fav-rem', `aria-label="Remover dos favoritos: ${esc(f)}"`)}</div>`).join('')
+    : `<div class="aviso-tela">Nenhuma frase salva ainda. Para salvar, monte uma frase e escolha ★ Salvar frase.</div>`;
+  return `<div class="tela">${cabecalho('Favoritas')}<div class="corpo">${lista}</div></div>`;
+}
+
+function telaGenerica() {
+  const titulos = { personalizar: 'Personalizar palavras', desafio: S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação', perfil: 'Perfil', versao: 'Versão com figuras', sobre: 'Sobre o Comunica' };
+  return `<div class="tela">${cabecalho(titulos[S.tela] || S.tela)}<div class="corpo">
+    <div class="aviso-tela">Esta tela continua com o conteúdo de hoje. Muda só o cabeçalho: o <strong>← Voltar</strong> grande fica sempre neste lugar e volta para a tela anterior.</div>
+  </div></div>`;
+}
+
+function dialogoHtml() {
+  const d = S.dialogo;
+  return `<div class="dlg-fundo"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitulo" aria-describedby="dlgTexto">
+    <h2 id="dlgTitulo">${esc(d.titulo)}</h2>
+    <p id="dlgTexto">${esc(d.texto)}</p>
+    <div class="dlg-bts">${btn('dlgNao', null, esc(d.nao), '', 'data-scan="1"')}${btn('dlgSim', null, esc(d.sim), 'perigo-cheio', 'data-scan="2"')}</div>
+  </div></div>`;
+}
+
+/* ---------------- Render, foco e histórico ---------------- */
+function chaveFoco(el) {
+  if (!el?.dataset?.act) return null;
+  if (el.classList.contains('c-falar')) return '.c-falar'; // Falar e Parar são o mesmo botão
+  return `[data-act="${el.dataset.act}"]` + (el.dataset.arg != null ? `[data-arg="${CSS.escape(el.dataset.arg)}"]` : '');
+}
+function render() {
+  if (app.contains(document.activeElement) && !S.dialogo) S.foco[S.tela] = chaveFoco(document.activeElement);
+  const telas = { comunicar: telaComunicar, inicio: telaInicio, menu: telaMenu, ajustes: telaAjustes, favoritos: telaFavoritos };
+  app.innerHTML = (telas[S.tela] || telaGenerica)() + (S.dialogo ? dialogoHtml() : '');
+  S.animarUltimo = false;
+  device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema; device.dataset.figuras = S.figuras;
+  device.style.setProperty('--escala', S.escala);
+  const barra = $('.c-frase', app); if (barra) barra.scrollTop = barra.scrollHeight;
+  // A roda usa 6 palavras maiores quando o espaço é pequeno, para os alvos não ficarem minúsculos.
+  const roda = $('.roda', app);
+  if (roda) {
+    const n = roda.offsetWidth < 290 ? 6 : 8;
+    if (n !== S.rodaN) { S.rodaN = n; return render(); }
+  }
+  if (S.dialogo) $('[data-act="dlgNao"]', app).focus();
+  else if (S.foco[S.tela]) $(S.foco[S.tela], app)?.focus({ preventScroll: true });
+  renderDev();
+  reiniciarVarredura();
+}
+function go(tela) { S.hist.push(S.tela); S.tela = tela; render(); }
+function voltar() {
+  if (S.dialogo) { S.dialogo = null; render(); return; }
+  if (!S.hist.length) return; // tela raiz: Voltar não faz nada (evita sair sem querer)
+  S.tela = S.hist.pop(); render();
+}
+function reabrir() {
+  pararFala();
+  Object.assign(S, { frase: [], falada: false, cat: null, car: 0, rodaPag: 0, dialogo: null, hist: [], foco: {} });
+  S.modo = S.modoPadrao; S.tela = S.abrirEm; render();
+}
+
+/* ---------------- Ações ---------------- */
+const ACOES = {
+  add(w) {
+    if (S.falada) { S.frase = []; S.falada = false; } // depois de falar, a próxima palavra começa frase nova
+    S.frase.push(w); S.car = 0; S.rodaPag = 0; S.rodaDoInicio = false; S.animarUltimo = true;
+    if (S.falarPalavra) falarCurto(w);
+    render();
+  },
+  rapida(id) { const r = RAPIDAS.find(x => x.id === id); falarMensagem(r.fala); },
+  falar() {
+    if (!S.frase.length) return;
+    falarMensagem(textoFrase());
+    if (S.novaAposFalar) { S.falada = true; S.car = 0; S.rodaPag = 0; render(); } // o modo volta às palavras iniciais
+  },
+  parar() { pararFala(); },
+  apagar() { if (!S.frase.length) return; S.falada = false; S.frase.pop(); render(); },
+  salvar() {
+    if (!S.frase.length) return;
+    const t = textoFrase();
+    if (S.favs.includes(t)) return aviso('Esta frase já está nas Favoritas');
+    S.favs.push(t);
+    aviso('★ Frase salva nas Favoritas');
+  },
+  limpar() {
+    if (!S.frase.length) return;
+    S.dialogo = { titulo: 'Limpar a frase?', texto: `“${textoFrase()}” vai sair da tela.`, nao: 'Manter frase', sim: 'Limpar frase', acao: () => { S.frase = []; S.falada = false; } };
+    render();
+  },
+  dlgSim() { const a = S.dialogo?.acao; S.dialogo = null; a?.(); render(); },
+  dlgNao() { S.dialogo = null; render(); },
+  carAnt() { S.car--; render(); },
+  carProx() { S.car++; render(); },
+  rodaInicio() { S.rodaDoInicio = true; S.rodaPag = 0; render(); },
+  rodaMais() { S.rodaPag++; render(); },
+  rodaLetras() { aviso('No app real: abre o teclado de letras'); },
+  corrigir() { aviso(S.frase.length ? 'No app real: a IA corrige a frase' : 'Monte uma frase primeiro'); },
+  cat(id) { S.cat = id; render(); },
+  catVoltar() { S.cat = null; render(); },
+  favFalar(t) { falarMensagem(t); },
+  favRemover(i) {
+    const t = S.favs[i];
+    S.dialogo = { titulo: 'Remover dos favoritos?', texto: `“${t}” deixa de aparecer nas Favoritas.`, nao: 'Manter', sim: 'Remover frase', acao: () => { S.favs.splice(Number(i), 1); } };
+    render();
+  },
+  go(t) { go(t); },
+  voltar() { voltar(); },
+  modo(m) { S.modo = m; S.cat = null; S.hist = S.abrirEm === 'inicio' ? ['inicio'] : []; S.tela = 'comunicar'; render(); },
+  set(par) {
+    const [k, v] = par.split(':');
+    S[k] = v === 'true' ? true : v === 'false' ? false : /^[\d.]+$/.test(v) ? Number(v) : v;
+    if (k === 'modoPadrao') S.modo = v;
+    render();
+  }
+};
+
+/* Proteção contra toque repetido (captura, antes de qualquer ação) */
+let ultimoToque = 0;
+app.addEventListener('click', e => {
+  if (!e.target.closest('button')) return;
+  const agora = performance.now();
+  if (S.debounce && agora - ultimoToque < S.debounce) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  ultimoToque = agora;
+}, true);
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b || b.getAttribute('aria-disabled') === 'true') return;
+  ACOES[b.dataset.act]?.(b.dataset.arg);
+});
+
+/* ---------------- Varredura por blocos ---------------- */
+const V = { nivel: 1, g: -1, i: -1, voltas: 0, timer: null };
+const visivel = el => el.getClientRects().length > 0;
+const usavel = el => !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.tabIndex !== -1 && visivel(el);
+function grupos() {
+  const raiz = $('.dlg', app) || app;
+  return [...raiz.querySelectorAll('[data-scan]')]
+    .filter(visivel)
+    .sort((a, b) => Number(a.dataset.scan) - Number(b.dataset.scan))
+    .map(el => ({ el, itens: el.matches('button') ? [el].filter(usavel) : [...el.querySelectorAll('button')].filter(usavel) }))
+    .filter(g => g.itens.length);
+}
+function limparDestaque() { app.querySelectorAll('.scan-grupo, .scan-item').forEach(el => el.classList.remove('scan-grupo', 'scan-item')); }
+function lerDestaque(el) { if (S.lerDestaque) falarCurto(nomeDe(el), 0.6); }
+function passo() {
+  const gs = grupos();
+  if (!gs.length) return;
+  limparDestaque();
+  if (V.nivel === 1) {
+    V.g = (V.g + 1) % gs.length;
+    const g = gs[V.g];
+    const unico = g.itens.length === 1;
+    g.el.classList.add(unico ? 'scan-item' : 'scan-grupo');
+    if (unico) g.itens[0].focus({ preventScroll: true });
+    g.el.scrollIntoView?.({ block: 'nearest' });
+    lerDestaque(unico ? g.itens[0] : g.el);
+    return;
+  }
+  const g = gs[V.g];
+  if (!g) { V.nivel = 1; return passo(); }
+  V.i++;
+  if (V.i >= g.itens.length) {
+    V.i = 0; V.voltas++;
+    if (V.voltas >= 2) { V.nivel = 1; g.el.classList.add('scan-grupo'); lerDestaque(g.el); return; } // sai do bloco sozinho
+  }
+  const it = g.itens[V.i];
+  it.classList.add('scan-item'); it.focus({ preventScroll: true }); it.scrollIntoView?.({ block: 'nearest' });
+  lerDestaque(it);
+}
+function agendar(ms) { clearTimeout(V.timer); V.timer = setTimeout(() => { passo(); agendar(S.velocidade); }, ms); }
+function reiniciarVarredura() {
+  clearTimeout(V.timer); limparDestaque();
+  if (!S.varredura) return;
+  Object.assign(V, { nivel: 1, g: -1, i: -1, voltas: 0 });
+  passo(); agendar(S.velocidade * 1.5); // o primeiro bloco fica mais tempo
+}
+function selecionarVarredura() {
+  const gs = grupos();
+  const g = gs[V.g];
+  if (!g) return;
+  if (V.nivel === 1) {
+    if (g.itens.length === 1) { g.itens[0].click(); reiniciarVarredura(); return; }
+    Object.assign(V, { nivel: 2, i: -1, voltas: 0 });
+    passo(); agendar(S.velocidade * 1.5);
+    return;
+  }
+  const it = g.itens[V.i];
+  if (it) { it.click(); reiniciarVarredura(); }
+}
+
+/* ---------------- Joystick: navegação pela direção na tela ---------------- */
+function centro(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+function mover(dir) {
+  const raiz = $('.dlg', app) || app;
+  const alvos = [...raiz.querySelectorAll('button')].filter(usavel);
+  if (!alvos.length) return;
+  const atual = document.activeElement;
+  if (!alvos.includes(atual)) { alvos[0].focus(); lerDestaque(alvos[0]); return; }
+  const o = centro(atual);
+  let melhor = null, melhorPontos = Infinity;
+  for (const el of alvos) {
+    if (el === atual) continue;
+    const c = centro(el), dx = c.x - o.x, dy = c.y - o.y;
+    const frente = { right: dx, left: -dx, down: dy, up: -dy }[dir];
+    const lado = dir === 'left' || dir === 'right' ? Math.abs(dy) : Math.abs(dx);
+    if (frente <= 4) continue;
+    const pontos = frente + lado * 2 + (lado > frente * 2 ? 100000 : 0);
+    if (pontos < melhorPontos) { melhorPontos = pontos; melhor = el; }
+  }
+  if (melhor) { melhor.focus(); lerDestaque(melhor); }
+}
+function acionar() {
+  if (S.varredura) return selecionarVarredura();
+  const a = document.activeElement;
+  if (app.contains(a) && a.matches('button')) a.click();
+  else [...app.querySelectorAll('button')].find(usavel)?.focus();
+}
+
+document.addEventListener('keydown', e => {
+  const naBarra = e.target.closest?.('.dev');
+  if (e.key === 'Tab' && S.dialogo) { // foco preso no diálogo
+    const bts = [...app.querySelectorAll('.dlg button')];
+    const i = bts.indexOf(document.activeElement);
+    e.preventDefault();
+    bts[(i + (e.shiftKey ? -1 : 1) + bts.length) % bts.length].focus();
+    return;
+  }
+  if ((e.key === ' ' || e.key === 'Enter') && !naBarra) {
+    if (S.varredura || !app.contains(document.activeElement)) { e.preventDefault(); acionar(); }
+    return;
+  }
+  const dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  if (dirs[e.key]) { e.preventDefault(); mover(dirs[e.key]); return; }
+  if (e.key === 'Escape' || (e.key === 'Backspace' && !naBarra)) { e.preventDefault(); voltar(); }
+});
+
+let gpAnterior = [], gpDir = null, gpLigado = false;
+function lerGamepad() {
+  const p = [...(navigator.getGamepads?.() || [])].find(Boolean);
+  if (p) {
+    const a = Boolean(p.buttons[0]?.pressed), b = Boolean(p.buttons[1]?.pressed);
+    if (a && !gpAnterior[0]) acionar();
+    if (b && !gpAnterior[1]) voltar();
+    gpAnterior = [a, b];
+    const x = p.axes[0] || 0, y = p.axes[1] || 0, ax = Math.abs(x), ay = Math.abs(y);
+    let d = null;
+    if (ax >= .5 && ax >= ay * 1.3) d = x > 0 ? 'right' : 'left';
+    else if (ay >= .5 && ay >= ax * 1.3) d = y > 0 ? 'down' : 'up';
+    if (Math.max(ax, ay) < .25) gpDir = null;      // precisa voltar ao centro para dar outro passo
+    if (d && !gpDir) { gpDir = d; mover(d); }
+  }
+  requestAnimationFrame(lerGamepad);
+}
+window.addEventListener('gamepadconnected', () => { if (!gpLigado) { gpLigado = true; requestAnimationFrame(lerGamepad); } });
+
+/* ---------------- Barra de demonstração ---------------- */
+function renderDev() {
+  document.querySelectorAll('[data-dev]').forEach(b => {
+    const [k, v] = b.dataset.dev.split(':');
+    if (v === undefined) return;
+    const atual = k === 'varredura' ? (S.varredura ? '1' : '0') : String(S[k]);
+    b.setAttribute('aria-pressed', String(atual === v));
+  });
+}
+$('#dev').addEventListener('click', e => {
+  const b = e.target.closest('[data-dev]');
+  if (!b) return;
+  const [k, v] = b.dataset.dev.split(':');
+  if (k === 'reiniciar') return reabrir();
+  if (k === 'varredura') S.varredura = v === '1';
+  else if (k === 'figuras') { S.figuras = v; S.lerDestaque = v === '1'; }
+  else if (k === 'modo') { S.modo = S.modoPadrao = v; S.cat = null; }
+  else if (k === 'abrirEm') { S.abrirEm = v; return reabrir(); }
+  else S[k] = v;
+  render();
+});
+
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
