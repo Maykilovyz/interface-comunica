@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protótipo do novo fluxo · Comunica</title>
+<title>Comunica · versão final (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Baloo+2:wght@600;700;800&display=swap">
 <style>
 /* ===== Página de demonstração (fora do aparelho) ===== */
 * { box-sizing: border-box; }
@@ -254,13 +256,45 @@ body {
 .aviso.ver { opacity: 1; }
 
 /* Modo só figuras (não letrado): textos das palavras somem da tela, mas continuam para leitores de tela */
-.device[data-figuras="1"] .rap .txt,
-.device[data-figuras="1"] .pr-tile .txt,
-.device[data-figuras="1"] .car-card .txt,
-.device[data-figuras="1"] .car-lado .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.device[data-figuras="1"] .rap .ico + .txt,
+.device[data-figuras="1"] .pr-tile .ico + .txt,
+.device[data-figuras="1"] .car-card .ico + .txt,
+.device[data-figuras="1"] .car-lado .ico + .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .device[data-figuras="1"] .rap .ico,
 .device[data-figuras="1"] .pr-tile .ico { font-size: 2.4em; }
 .device[data-figuras="1"] .car-card .ico { font-size: 4.5em; }
+
+/* ===== Acabamento da versão final ===== */
+.device { font-family: 'Manrope', system-ui, sans-serif; }
+.device[data-perfil="junior"] { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; }
+.device[data-perfil="junior"] .b { font-weight: 700; }
+.b { border-radius: 1.1em; box-shadow: 0 .2em 0 rgba(0,0,0,.22); }
+.b:active { transform: translateY(.14em); box-shadow: 0 .06em 0 rgba(0,0,0,.22); }
+.b[aria-disabled="true"], .c-frase .chip { box-shadow: none; }
+.bi { width: 1.9em; height: 1.9em; object-fit: contain; flex: none; }
+.c-falar .bi { width: 2.3em; height: 2.3em; }
+.device .ico { font-size: 1em !important; line-height: 0; flex: none; }
+.ico img, .ico svg { display: block; width: var(--pic, 2.3em); height: var(--pic, 2.3em); object-fit: contain; }
+.device[data-tema="escuro"] .ico { background: #f4f8fc; border-radius: .7em; padding: .22em; }
+.glifo { font-size: 1.9em; line-height: 1; font-weight: 800; }
+.rap { --pic: 2.5em; }
+.pr-tile { --pic: 2.9em; }
+.car-card { --pic: 5.6em; }
+.car-lado { --pic: 2.4em; }
+.chip { --pic: 1.45em; padding-left: .3em; }
+.chip .ico { padding: .1em; border-radius: .45em; }
+.grade .b, .opcoes .b { --pic: 1.9em; }
+.ini-com { --pic: 4.6em; }
+.ini-com .ico { background: transparent !important; }
+.c-menu .rot { display: flex; align-items: center; gap: .35em; }
+.cab .logo { height: 2.6em; width: auto; display: block; }
+.guri-vazio { width: 2.7em; height: 2.7em; object-fit: contain; flex: none; }
+.frase-vazia { display: flex; align-items: center; gap: .5em; }
+.ini-guri { position: absolute; right: 1em; top: .35em; width: 5.4em; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.device[data-figuras="1"] .rap { --pic: 3.3em; }
+.device[data-figuras="1"] .pr-tile { --pic: 3.9em; }
+.device[data-figuras="1"] .car-card { --pic: 7.5em; }
+@container device (orientation: portrait) { .rap { --pic: 1.7em; } .c-edit .bi { width: 1.6em; height: 1.6em; } }
 
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
@@ -270,7 +304,7 @@ body {
 <body>
 
 <div class="dev" id="dev">
-  <strong>Protótipo do novo fluxo (versão 2). Os controles cinza são só para a demonstração e não fazem parte do app.</strong>
+  <strong>Versão final do novo fluxo, com as ilustrações, pictogramas, ícones e fontes do app. Os controles cinza são só para a demonstração e não fazem parte do app.</strong>
   <div class="dev-grupo"><span>Tela:</span>
     <button data-dev="tam:800x480">7" (800×480)</button>
     <button data-dev="tam:1024x600">Tablet (1024×600)</button>
@@ -316,38 +350,54 @@ body {
   Com a varredura ligada, <kbd>Espaço</kbd> é o acionador.
 </p>
 
+<script src="../infantil-nao-letrado/pictogramas.js"></script>
 <script>
 'use strict';
 
 /* ---------------- Dados de exemplo ---------------- */
 const RAPIDAS = [
-  { id: 'sim', label: 'Sim', fala: 'Sim', ico: '👍', tom: 'sim' },
-  { id: 'nao', label: 'Não', fala: 'Não', ico: '👎', tom: 'nao' },
-  { id: 'ajuda', label: 'Ajuda', fala: 'Preciso de ajuda', ico: '🙋', tom: 'alerta' },
-  { id: 'dor', label: 'Dor', fala: 'Estou com dor', ico: '🤕', tom: 'alerta' },
-  { id: 'agua', label: 'Água', fala: 'Quero água', ico: '💧' },
-  { id: 'banheiro', label: 'Banheiro', fala: 'Preciso ir ao banheiro', ico: '🚻' }
+  { id: 'sim', label: 'Sim', fala: 'Sim', ico: 'svg:sim', tom: 'sim' },
+  { id: 'nao', label: 'Não', fala: 'Não', ico: 'svg:nao', tom: 'nao' },
+  { id: 'ajuda', label: 'Ajuda', fala: 'Preciso de ajuda', ico: 'svg:ajuda', tom: 'alerta' },
+  { id: 'dor', label: 'Dor', fala: 'Estou com dor', ico: 'Dor', tom: 'alerta' },
+  { id: 'agua', label: 'Água', fala: 'Quero água', ico: 'Água' },
+  { id: 'banheiro', label: 'Banheiro', fala: 'Preciso ir ao banheiro', ico: 'Banheiro' }
 ];
 
-const ICO = {
-  'Eu': '🙋', 'Você': '👉', 'Quero': '🤲', 'Quer': '🤲', 'Preciso': '❗', 'Estou': '🧍', 'Gosto': '❤️', 'Vou': '🚶',
-  'Não': '👎', 'Sim': '👍', 'Água': '💧', 'Comer': '🍽️', 'Banheiro': '🚻', 'Ajuda': '🙋', 'Descansar': '🛋️',
-  'Dormir': '😴', 'Sair': '🚪', 'Remédio': '💊', 'Mudar de posição': '🔄', 'Bem': '🙂', 'Cansado': '🥱',
-  'Com dor': '🤕', 'Com fome': '😋', 'Com sede': '🥤', 'Feliz': '😄', 'Triste': '😢', 'Com medo': '😨',
-  'Mãe': '👩', 'Pai': '👨', 'Amigo': '🧑‍🤝‍🧑', 'Professor': '🧑‍🏫', 'Médico': '🧑‍⚕️', 'Enfermeiro': '💉',
-  'Casa': '🏠', 'Escola': '🏫', 'Quarto': '🛏️', 'Hospital': '🏥', 'Brincar': '🧸', 'Assistir': '📺',
-  'Ouvir música': '🎵', 'Passear': '🌳', 'Pode': '🙏', 'Ajudar': '🤝', 'Repetir': '🔁', 'Esperar': '⏳',
-  'Por favor': '🙏', 'Obrigado': '💚', 'Agora': '⏱️', 'Depois': '⏭️', 'Mais': '➕', 'Pare': '✋',
-  'Para casa': '🏠', 'Entendi': '💡', 'Sei': '🤔', 'Está': '🧍', 'Vai': '🚶', 'Gosta': '❤️'
+// Ilustrações do app (reduzidas para img/*.webp) por palavra.
+const IMG = { 'eu': 'eu', 'você': 'voce', 'quero': 'quero', 'quer': 'quero', 'preciso': 'preciso', 'estou': 'estou', 'está': 'estou',
+  'gosto': 'gosto', 'gosta': 'gosto', 'vou': 'vou', 'vai': 'vou', 'mãe': 'mae', 'pai': 'pai', 'professor': 'professor', 'amigo': 'amigo' };
+// Figuras que faltavam, desenhadas no mesmo traço dos pictogramas do app.
+const SVGS = {
+  sim: '<circle cx="32" cy="32" r="24" fill="#bfe3c4"/><path d="m19 33 9 9 17-19"/>',
+  nao: '<circle cx="32" cy="32" r="24" fill="#f3c1b8"/><path d="m23 23 18 18m0-18L23 41"/>',
+  ajuda: '<path d="M20 38V25a3.5 3.5 0 0 1 7 0v7V15a3.5 3.5 0 0 1 7 0v15V13a3.5 3.5 0 0 1 7 0v17V18a3.5 3.5 0 0 1 7 0v22c0 11-7 18-17 18h-2c-6 0-10-3-13-8l-6-10a3.5 3.5 0 0 1 6-3Z" fill="#edd0a0"/><path d="M9 12l4 4m-6 7h5m44-11-4 4m6 7h-5"/>',
+  pare: '<circle cx="32" cy="32" r="26" fill="#f3c1b8"/><path d="M23 40V29a3 3 0 0 1 6 0v3V20a3 3 0 0 1 6 0v12V22a3 3 0 0 1 6 0v18c0 7-4 11-10 11h-1c-4 0-7-2-9-5l-3-6a3 3 0 0 1 5-2Z" fill="#edd0a0"/>',
+  modoRoda: '<circle cx="32" cy="32" r="24" fill="#bfdeef"/><circle cx="32" cy="32" r="10" fill="#fff6dc"/><path d="M32 8v14m0 20v14M8 32h14m20 0h14"/>',
+  modoPrancha: '<rect x="8" y="8" width="21" height="21" rx="5" fill="#f4d991"/><rect x="35" y="8" width="21" height="21" rx="5" fill="#bfdeef"/><rect x="8" y="35" width="21" height="21" rx="5" fill="#bfe3c4"/><rect x="35" y="35" width="21" height="21" rx="5" fill="#f3c1b8"/>',
+  sobre: '<circle cx="32" cy="32" r="24" fill="#bfdeef"/><path d="M32 29v15m0-24v1"/>',
+  menu: '<path stroke="currentColor" d="M14 20h36M14 32h36M14 44h36"/>'
 };
+const svgFig = corpo => `<svg viewBox="0 0 64 64" fill="none" stroke="#26485d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${corpo}</svg>`;
+const semAcento = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+function pic(k) {
+  if (!k) return '';
+  if (k.startsWith('img:')) return `<img src="img/${k.slice(4)}.webp" alt="">`;
+  if (k.startsWith('svg:')) return svgFig(SVGS[k.slice(4)]);
+  const n = k.toLowerCase();
+  if (IMG[n]) return `<img src="img/${IMG[n]}.webp" alt="">`;
+  if (SVGS[semAcento(n)]) return svgFig(SVGS[semAcento(n)]);
+  return (typeof pictogramaSugestao === 'function' && pictogramaSugestao(k)) || ''; // sem figura: fica só o nome
+}
+const bi = nome => `<img class="bi" src="img/${nome}.webp" alt="">`;
 
 const CATEGORIAS = [
-  { id: 'basico', label: 'Básico', ico: '💬', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
-  { id: 'necessidades', label: 'Necessidades', ico: '🧺', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
-  { id: 'sentimentos', label: 'Sentimentos', ico: '😊', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
-  { id: 'pessoas', label: 'Pessoas', ico: '👪', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
-  { id: 'lugares', label: 'Lugares', ico: '📍', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
-  { id: 'atividades', label: 'Atividades', ico: '🎈', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
+  { id: 'basico', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
+  { id: 'necessidades', label: 'Necessidades', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
+  { id: 'sentimentos', label: 'Sentimentos', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
+  { id: 'pessoas', label: 'Pessoas', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
+  { id: 'lugares', label: 'Lugares', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
+  { id: 'atividades', label: 'Atividades', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
 ];
 
 const PROXIMAS = {
@@ -451,14 +501,14 @@ function nomeDe(el) {
 /* ---------------- Pedaços de tela ---------------- */
 const btn = (act, arg, conteudo, cls = '', extra = '') =>
   `<button type="button" class="b ${cls}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''} ${extra}>${conteudo}</button>`;
-const icoTxt = (ico, txt) => `<span class="ico" aria-hidden="true">${ico || ''}</span><span class="txt">${esc(txt)}</span>`;
+const icoTxt = (k, txt) => { const p = pic(k); return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${esc(txt)}</span>`; };
 
 const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-nome="Frases rápidas" aria-label="Frases rápidas">${RAPIDAS.map(r =>
   btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
 ).join('')}</div>`;
 
 const cabecalho = (titulo, scan = 1) =>
-  `<header class="cab">${btn('voltar', null, '← Voltar', 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1></header>`;
+  `<header class="cab">${btn('voltar', null, `${bi('voltar')}Voltar`, 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1></header>`;
 
 function sugestoes() {
   const ultima = (S.rodaDoInicio || S.falada) ? '' : (S.frase[S.frase.length - 1] || '').toLowerCase();
@@ -470,14 +520,14 @@ function modoCarrossel() {
   const n = lista.length;
   const i = ((S.car % n) + n) % n;
   const ant = lista[(i - 1 + n) % n], atual = lista[i], prox = lista[(i + 1) % n];
-  const lado = (w, dir) => btn(dir, null, icoTxt(ICO[w], w), 'car-lado', `aria-label="${dir === 'carAnt' ? 'Mostrar' : 'Mostrar'} ${esc(w)}" tabindex="-1"`);
+  const lado = (w, dir) => btn(dir, null, icoTxt(w, w), 'car-lado', `aria-label="${dir === 'carAnt' ? 'Mostrar' : 'Mostrar'} ${esc(w)}" tabindex="-1"`);
   const novaFrase = !S.frase.length || S.falada;
   return `<div class="car">
     <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
     <div class="car-linha">
       ${btn('carAnt', null, '<span aria-hidden="true">‹</span>', 'car-seta', 'aria-label="Palavra anterior"')}
       ${lado(ant, 'carAnt')}
-      ${btn('add', atual, `${icoTxt(ICO[atual], atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
+      ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
       ${lado(prox, 'carProx')}
       ${btn('carProx', null, '<span aria-hidden="true">›</span>', 'car-seta', 'aria-label="Próxima palavra"')}
     </div>
@@ -496,9 +546,9 @@ function modoRoda() {
       ${btn('rodaInicio', null, '<span aria-hidden="true">⟲</span><span>Palavras iniciais</span>', 'roda-centro')}
     </div>
     <div class="roda-sat">
-      ${btn('rodaMais', null, '↻ Mais palavras')}
+      ${btn('rodaMais', null, `${bi('recarregar')}Mais palavras`)}
       ${btn('rodaLetras', null, 'Aa Letras')}
-      ${btn('corrigir', null, '✓ Corrigir frase')}
+      ${btn('corrigir', null, `${bi('concluir')}Corrigir frase`)}
     </div>
   </div>`;
 }
@@ -506,30 +556,30 @@ function modoRoda() {
 function modoPrancha() {
   if (!S.cat) {
     return `<div class="pr">
-      ${btn('cat', 'fav', icoTxt('⭐', 'Favoritas'), 'pr-tile')}
-      ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.ico, c.label), 'pr-tile')).join('')}
+      ${btn('cat', 'fav', icoTxt('img:estrela', 'Favoritas'), 'pr-tile')}
+      ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.id, c.label), 'pr-tile')).join('')}
     </div>`;
   }
   const nome = S.cat === 'fav' ? 'Favoritas' : CATEGORIAS.find(x => x.id === S.cat).label;
-  const voltar = btn('catVoltar', null, icoTxt('←', 'Categorias'), 'pr-tile pr-voltar', 'aria-label="Voltar às categorias"');
+  const voltar = btn('catVoltar', null, icoTxt('img:voltar', 'Categorias'), 'pr-tile pr-voltar', 'aria-label="Voltar às categorias"');
   const titulo = `<div class="sobretitulo" aria-hidden="true">${nome}</div>`;
   if (S.cat === 'fav') {
-    return `<div class="pr">${titulo}${voltar}${S.favs.map(f => btn('favFalar', f, icoTxt('🔊', f), 'pr-tile', `aria-label="Falar: ${esc(f)}"`)).join('')}</div>`;
+    return `<div class="pr">${titulo}${voltar}${S.favs.map(f => btn('favFalar', f, icoTxt('img:falar', f), 'pr-tile', `aria-label="Falar: ${esc(f)}"`)).join('')}</div>`;
   }
   const c = CATEGORIAS.find(x => x.id === S.cat);
-  return `<div class="pr">${titulo}${voltar}${c.palavras.map(w => btn('add', w, icoTxt(ICO[w], w), 'pr-tile')).join('')}</div>`;
+  return `<div class="pr">${titulo}${voltar}${c.palavras.map(w => btn('add', w, icoTxt(w, w), 'pr-tile')).join('')}</div>`;
 }
 
 /* ---------------- Barra da frase (atualiza sem redesenhar a tela) ---------------- */
 function barraHtml() {
-  if (S.exibindo) return `<span class="exibe-texto">🔊 ${esc(S.exibindo)}</span>`;
-  if (!S.frase.length) return `<span class="frase-vazia">Escolha palavras para montar uma frase</span>`;
-  const chips = S.frase.map((w, i) => `<span class="chip${S.animarUltimo && i === S.frase.length - 1 ? ' novo' : ''}">${ICO[w] ? `<span class="ico" aria-hidden="true">${ICO[w]}</span>` : ''}${esc(w)}</span>`).join('');
+  if (S.exibindo) return `<span class="exibe-texto">${esc(S.exibindo)}</span>`;
+  if (!S.frase.length) return `<span class="frase-vazia">${S.perfil === 'junior' ? '<img class="guri-vazio" src="img/guri.webp" alt="">' : ''}Escolha palavras para montar uma frase</span>`;
+  const chips = S.frase.map((w, i) => `<span class="chip${S.animarUltimo && i === S.frase.length - 1 ? ' novo' : ''}">${pic(w) ? `<span class="ico" aria-hidden="true">${pic(w)}</span>` : ''}${esc(w)}</span>`).join('');
   return chips + (S.falada ? `<span class="selo-falado">✓ falado</span>` : '');
 }
 function falarBtnEstado() {
   if (S.falando) return { act: 'parar', html: '■ PARAR', cls: 'parar', off: false, label: 'Parar a fala' };
-  return { act: 'falar', html: '🔊 FALAR', cls: '', off: !S.frase.length, label: S.frase.length ? `Falar: ${textoFrase()}` : 'Falar' };
+  return { act: 'falar', html: `${bi('falar')}FALAR`, cls: '', off: !S.frase.length, label: S.frase.length ? `Falar: ${textoFrase()}` : 'Falar' };
 }
 function atualizarBarra() {
   const barra = $('.c-frase', app);
@@ -555,33 +605,34 @@ function telaComunicar() {
   const e = falarBtnEstado();
   return `<div class="com">
     <h1 class="sr">Comunicar</h1>
-    ${btn('go', 'menu', '<span class="rot">☰ Menu</span><small>Modos e ajustes</small>', 'c-menu', 'data-scan="5" data-nome="Menu"')}
+    ${btn('go', 'menu', `<span class="rot">${svgFig(SVGS.menu).replace('<svg', '<svg class="bi"')}Menu</span><small>Modos e ajustes</small>`, 'c-menu', 'data-scan="5" data-nome="Menu"')}
     <div class="c-frase${S.exibindo ? ' exibindo' : ''}" aria-label="Minha frase" aria-live="polite">${barraHtml()}</div>
     ${btn(e.act, null, e.html, `c-falar ${e.cls}`, `data-scan="1" data-nome="Falar" aria-label="${esc(e.label)}" ${e.off ? 'aria-disabled="true"' : ''}`)}
     ${rapidasHtml(2)}
     <section class="c-modo" data-scan="3" data-nome="Palavras" aria-label="${nomeModo(S.modo)}">${modo}</section>
     <div class="c-edit" data-scan="4" data-nome="Editar frase">
-      ${btn('apagar', null, '⌫ Apagar palavra', '', vazia ? 'aria-disabled="true"' : '')}
-      ${btn('salvar', null, '★ Salvar frase', '', vazia ? 'aria-disabled="true"' : '')}
+      ${btn('apagar', null, `${bi('apagar')}Apagar palavra`, '', vazia ? 'aria-disabled="true"' : '')}
+      ${btn('salvar', null, `${bi('estrela')}Salvar frase`, '', vazia ? 'aria-disabled="true"' : '')}
       <div class="esp"></div>
-      ${btn('limpar', null, '🗑 Limpar frase', 'limpar', vazia ? 'aria-disabled="true"' : '')}
+      ${btn('limpar', null, `${bi('lixeira')}Limpar frase`, 'limpar', vazia ? 'aria-disabled="true"' : '')}
     </div>
   </div>`;
 }
 
 function telaInicio() {
-  return `<div class="tela">
-    <header class="cab">${btn('go', 'menu', '☰ Menu', 'btn-menu', 'data-scan="3" data-nome="Menu"')}<h1>${S.perfil === 'junior' ? 'Comunica Júnior' : 'Comunica'}</h1></header>
+  return `<div class="tela" style="position:relative">
+    <header class="cab">${btn('go', 'menu', `${svgFig(SVGS.menu).replace('<svg', '<svg class="bi"')}Menu`, 'btn-menu', 'data-scan="3" data-nome="Menu"')}<h1><img class="logo" src="img/logo.webp" alt="${S.perfil === 'junior' ? 'Comunica Júnior' : 'Comunica'}"></h1></header>
     <div class="ini-corpo">
-      ${btn('go', 'comunicar', `<span class="ico" aria-hidden="true">💬</span><strong>Comunicar agora</strong><small>Abre no ${nomeModo(S.modoPadrao)}</small>`, 'ini-com', 'data-scan="1" data-nome="Comunicar agora"')}
+      ${btn('go', 'comunicar', `<span class="ico" aria-hidden="true">${pic('img:falar')}</span><strong>Comunicar agora</strong><small>Abre no ${nomeModo(S.modoPadrao)}</small>`, 'ini-com', 'data-scan="1" data-nome="Comunicar agora"')}
       ${rapidasHtml(2)}
     </div>
+    ${S.perfil === 'junior' ? '<img class="ini-guri" src="img/guri.webp" alt="">' : ''}
   </div>`;
 }
 
 function telaMenu() {
-  const modo = m => btn('modo', m, nomeModo(m), '', `aria-pressed="${S.modo === m}"`);
-  const item = (destino, ico, txt) => btn('go', destino, `<span class="ico" aria-hidden="true">${ico}</span>${txt}`);
+  const modo = m => btn('modo', m, icoTxt({ carrossel: 'img:carrossel', roda: 'svg:modoRoda', prancha: 'svg:modoPrancha' }[m], nomeModo(m)), '', `aria-pressed="${S.modo === m}"`);
+  const item = (destino, ico, txt) => btn('go', destino, icoTxt(ico, txt));
   return `<div class="tela">${cabecalho('Menu')}
     <div class="corpo">
       <section class="secao" data-scan="2" data-nome="Modo de comunicar"><h2>Comunicar com</h2>
@@ -589,13 +640,13 @@ function telaMenu() {
       </section>
       <section class="secao" data-scan="3" data-nome="Para o cuidador"><h2>Para o cuidador</h2>
         <div class="grade">
-          ${item('favoritos', '⭐', 'Favoritas')}
-          ${item('personalizar', '✏️', 'Personalizar palavras')}
-          ${item('ajustes', '⚙️', 'Ajustes')}
-          ${item('desafio', '🎯', S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação')}
-          ${item('perfil', '👤', 'Perfil')}
-          ${item('versao', '🖼️', 'Versão com figuras')}
-          ${item('sobre', 'ℹ️', 'Sobre o Comunica')}
+          ${item('favoritos', 'img:estrela', 'Favoritas')}
+          ${item('personalizar', 'img:livro', 'Personalizar palavras')}
+          ${item('ajustes', 'img:config', 'Ajustes')}
+          ${item('desafio', 'img:alvo', S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação')}
+          ${item('perfil', 'img:pessoa', 'Perfil')}
+          ${item('versao', 'desenhar', 'Versão com figuras')}
+          ${item('sobre', 'svg:sobre', 'Sobre o Comunica')}
         </div>
       </section>
     </div></div>`;
@@ -629,7 +680,7 @@ function telaAjustes() {
 
 function telaFavoritos() {
   const lista = S.favs.length
-    ? S.favs.map((f, i) => `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(f)}">${btn('favFalar', f, `🔊 ${esc(f)}`, 'fav-falar', `aria-label="Falar: ${esc(f)}"`)}${btn('favRemover', i, 'Remover', 'fav-rem', `aria-label="Remover dos favoritos: ${esc(f)}"`)}</div>`).join('')
+    ? S.favs.map((f, i) => `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(f)}">${btn('favFalar', f, `${bi('falar')}${esc(f)}`, 'fav-falar', `aria-label="Falar: ${esc(f)}"`)}${btn('favRemover', i, 'Remover', 'fav-rem', `aria-label="Remover dos favoritos: ${esc(f)}"`)}</div>`).join('')
     : `<div class="aviso-tela">Nenhuma frase salva ainda. Para salvar, monte uma frase e escolha ★ Salvar frase.</div>`;
   return `<div class="tela">${cabecalho('Favoritas')}<div class="corpo">${lista}</div></div>`;
 }
