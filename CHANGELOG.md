@@ -4,6 +4,11 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.2] - 2026-12-06
+
+### Corrigido
+- Pictogramas das palavras sem figura própria (ex.: "Quero") não apareciam fora do repositório original. O protótipo buscava `../infantil-nao-letrado/pictogramas.js`, que não existe aqui (erro 404 no Render). Agora o arquivo está no próprio repositório (`pictogramas.js`) e vai junto na publicação.
+
 ## [0.9.1] - 2026-12-06
 
 ### Adicionado
@@ -165,6 +170,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.9.2]: ../../compare/v0.9.1...v0.9.2
 [0.9.1]: ../../compare/v0.9.0...v0.9.1
 [0.9.0]: ../../compare/v0.8.1...v0.9.0
 [0.8.1]: ../../compare/v0.8.0...v0.8.1

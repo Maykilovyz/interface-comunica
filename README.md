@@ -2,7 +2,7 @@
 
 Protótipo da nova interface do **Comunica**, um app de Comunicação Alternativa e Aumentativa (CAA) para pessoas com paralisia cerebral e outras deficiências motoras.
 
-O protótipo é uma página só (`index.html`) com as figuras em `img/`. Não tem dependências nem etapa de build.
+O protótipo é uma página só (`index.html`), com as figuras em `img/` e os pictogramas das palavras em `pictogramas.js`. Não tem dependências nem etapa de build.
 
 ## Para quem é
 
@@ -45,7 +45,7 @@ Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de a
 
 ## Publicação no Render
 
-O arquivo `render.yaml` publica o protótipo no [Render](https://render.com) como site estático, sem custo. Só `index.html`, `img/` e `docs/` vão para o ar; os testes ficam de fora.
+O arquivo `render.yaml` publica o protótipo no [Render](https://render.com) como site estático, sem custo. Só `index.html`, `pictogramas.js`, `img/` e `docs/` vão para o ar; os testes ficam de fora.
 
 1. Abra https://render.com/deploy?repo=https://github.com/Maykilovyz/interface-comunica e entre com a conta do GitHub.
 2. Confirme a criação do serviço `interface-comunica`.
