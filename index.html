@@ -47,6 +47,10 @@ body {
 .device[data-tam="1024x600"] { width: 1024px; height: 600px; }
 .device[data-tam="375x667"]  { width: 375px;  height: 667px; }
 .device[data-tam="livre"]    { width: min(100%, 1400px); height: calc(100vh - 190px); min-height: 420px; }
+/* Janela baixa (celular deitado): o app cabe inteiro na tela depois de rolar a barra de demonstração; antes ficava com 420 px numa tela de 375. */
+@supports (height: 100dvh) {
+  .device[data-tam="livre"] { height: max(280px, min(420px, 100dvh - 32px), 100dvh - 190px); min-height: 0; }
+}
 
 /* Cores por perfil e tema. Contornos com contraste >= 3:1 (WCAG 1.4.11). */
 /* Identidade visual do app original (adulto: azul-marinho + azul; infantil: cenário do quarto + amarelo).
@@ -59,7 +63,7 @@ body {
 }
 .device[data-perfil="senior"][data-tema="claro"] {
   --bg1:#dfeeff; --bg2:#eef6ff; --bg3:#d3e7fb; --sup:#ffffff; --sup2:#f4f9ff; --borda:#5a8496;
-  --tinta:#103d5d; --tinta2:#4d6d88; --acento:#2a72c8; --acento-tinta:#ffffff; --acento-sombra:#1f5aa3; --acento-borda:#1f5aa3;
+  --tinta:#103d5d; --tinta2:#3f5d77; --acento:#2a72c8; --acento-tinta:#ffffff; --acento-sombra:#1f5aa3; --acento-borda:#1f5aa3;
   --selecao:#e3f0ff; --selecao-borda:#2a72c8; --pilula:#103d5d; --pilula-tinta:#ffffff;
   --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#c2410c;
 }
@@ -71,7 +75,7 @@ body {
 }
 .device[data-perfil="junior"][data-tema="claro"] {
   --bg1:#eaf6ff; --bg2:#cfe8fb; --bg3:#eaf6ff; --sup:#ffffff; --sup2:#ffffff; --borda:#5a8496;
-  --tinta:#103d5d; --tinta2:#4d6d88; --acento:#f7c94d; --acento-tinta:#103d5d; --acento-sombra:#e0a527; --acento-borda:#a16207;
+  --tinta:#103d5d; --tinta2:#3f5d77; --acento:#f7c94d; --acento-tinta:#103d5d; --acento-sombra:#e0a527; --acento-borda:#a16207;
   --selecao:#fff2bf; --selecao-borda:#a16207; --selecao-tinta:#103d5d; --pilula:#103d5d; --pilula-tinta:#ffffff;
   --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#1d4ed8;
 }
@@ -494,6 +498,9 @@ body {
   .des { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
   .des-cartao { flex: none; }
   .des-opcoes { grid-auto-rows: 5.6em; }
+  /* Empilhadas, cada parte ocupa a altura do próprio conteúdo: antes a grade espremia a de cima e Ouvir/Apagar/Outro
+     encostavam (ou entravam 2 px) nas figuras; agora sobra o espaço entre as fileiras e a letra diminui se precisar. */
+  .des-esq, .des-opcoes { min-height: auto; }
   .rap-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .passos { grid-template-columns: 1fr; }
   .passo { flex-direction: row; text-align: left; }
@@ -523,7 +530,7 @@ body {
 /* O botão se separa do fundo pela cor e pela sombra 3D. Foco e varredura continuam com anel (outline). */
 .device[data-tema="escuro"] { --btn: #2a5a86; --btn-rec: #1d3f5e; --btn-tinta: #eef6ff; --btn-sub: #c9dcef; --frase: #0b2236;
   --b-sim: #1f7a4d; --b-nao: #b3261e; --b-alerta: #f08c3c; --b-alerta-tinta: #1d1300; --b-limpar: #7a2e36; --b-limpar-tinta: #ffd9d4; --painel: rgba(8, 26, 42, .55); }
-.device[data-tema="claro"]  { --btn: #ffffff; --btn-rec: #e3eef8; --btn-tinta: #103d5d; --btn-sub: #4d6d88; --frase: #ffffff;
+.device[data-tema="claro"]  { --btn: #ffffff; --btn-rec: #e3eef8; --btn-tinta: #103d5d; --btn-sub: #3f5d77; --frase: #ffffff;
   --b-sim: #1e7b45; --b-nao: #b3261e; --b-alerta: #f08c3c; --b-alerta-tinta: #1d1300; --b-limpar: #fde2df; --b-limpar-tinta: #8f1d14; --painel: rgba(255, 255, 255, .5); }
 .device[data-perfil="senior"][data-tema="escuro"] { --selecao: #e4f0fc; --selecao-tinta: #103d5d; }
 .device[data-perfil="senior"][data-tema="claro"]  { --selecao: #103d5d; --selecao-tinta: #ffffff; }
@@ -715,12 +722,21 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 /* Carrossel: setas e cartões encolhem com a área de palavras em vez de vazar para os lados */
 .device .car-seta { width: min(4.4em, 16cqw); min-width: 44px; }
 .device .car-card, .device .car-lado { min-width: 0; }
+/* Nome no cartão do carrossel: com letra grande o cartão fica estreito e "Por favor" passava das bordas. O nome encolhe
+   pela largura do próprio cartão (sem quebrar a palavra no meio, nunca abaixo de 12 px). --L = letras da maior palavra. */
+/* Largura mínima: se o meio da tela ficar estreito demais, o ajuste automático diminui a letra da tela em vez de virar uma "pílula". */
+.device .b.car-card { container-type: inline-size; min-width: 6em; }
+.device .b.car-card .txt { max-width: 100%; }
+.device .b.car-card .cabe { display: block; font-size: max(12px, min(1em, calc(100cqi / (var(--L, 5) * .62)))); }
 /* Roda: com 4 palavras quando o espaço é muito pequeno, as teclas continuam grandes (sem encostar no centro) */
 .roda[data-n="4"] { --w: .36; --h: .26; --r: .32; }
 /* A medida da roda (--d) é calculada uma vez, na própria roda; as teclas e o centro usam 100cqw da roda.
    Antes, cada tecla recalculava "100cqh − 5em" com a própria letra (menor que a da roda), ficava maior
    que a roda e invadia as vizinhas, o centro e os botões de baixo. */
 .roda { container-type: size; }
+/* Coluna ao lado da roda: centralizada ela vazava 2 px para cima e para baixo ("Corrigir frase" passava da borda do painel) e o
+   ajuste automático só via metade. Com "safe", o que não cabe vai todo para baixo, o ajuste enxerga e diminui a letra. */
+.device .roda-wrap { align-items: safe center; }
 .roda > * { --d: 100cqw; }
 /* Roda em área estreita: os botões ao lado viram uma linha compacta, com o ícone sobre o texto */
 @container modo (max-aspect-ratio: 1/1) {
@@ -732,6 +748,7 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 /* Teclado de letras: as 5 linhas sempre cabem (mínimo de 44 px por tecla) */
 .device .tec { min-height: 0; }
 .device .tec-linha { min-height: 44px; }
+.device .tec[data-cols="8"] .tec-linha { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 /* Celular em pé: linhas fixas mais baixas e barra da frase com limite (rola por dentro), sobrando espaço para as palavras */
 @container device (orientation: portrait) {
   .device .com { grid-template-rows: 4em auto auto minmax(0, 1fr) 3.6em; }
@@ -755,6 +772,26 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device[data-perfil][data-tema="escuro"] { --tinta2: #c2d6e9; }
 
 .device.medindo, .device.medindo * { transition: none !important; }
+/* Títulos: no celular em pé cabem em até 3 linhas; folga em cima e embaixo para acentos e o "ç" não serem cortados */
+.device .cab h1 { padding-block: .12em; }
+@container device (orientation: portrait) {
+  .device .cab h1 { -webkit-line-clamp: 3; line-height: 1.15; }
+  /* Sem espaço ao lado do Voltar (ex.: Desafio com as estrelas), o título desce para uma linha inteira em vez de virar "Des… da co…" */
+  .device .cab { flex-wrap: wrap; row-gap: .4em; }
+  .device .cab h1 { flex: 1 1 auto; }
+}
+/* Visor: a palavra pode quebrar (mantendo os espaços digitados) em vez de sair da caixa */
+.device .visor-txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+/* Letra mínima de 12 px também no Menu, na prancha e no Sobre (antes 10,8 px no celular deitado) */
+.device .b .mn-txt small { font-size: max(12px, .8em); }
+.device .pr-tile { font-size: max(12px, .93em); }
+.device .cartao h2 { font-size: max(12px, .8em); }
+.device .passo b { font-size: max(12px, .85em); }
+/* Botões ao lado do teclado de letras: nunca menores que 44 px */
+.device .esc-dir .b { min-height: max(44px, 3.4em); }
+/* Roda: mais espaço entre teclas vizinhas (dedo impreciso não pega a do lado) e entre as teclas e o centro */
+.roda[data-n="6"] { --w: .27; }
+.roda[data-n="4"] { --w: .32; --r: .34; }
 /* Palavra maior que o botão quebra dentro dele (sem mudar o tamanho mínimo dos botões, ao contrário de "anywhere") */
 .device .b { overflow-wrap: break-word; }
 
@@ -1024,7 +1061,7 @@ const PROXIMAS = {
 const S = {
   tela: 'comunicar', hist: [], perfil: 'senior', tema: 'escuro', tam: '800x480', figuras: '0',
   abrirEm: 'comunicar', modoPadrao: 'carrossel', modo: 'carrossel',
-  frase: [], falada: false, car: 0, rodaPag: 0, rodaN: 8, rodaDoInicio: false, cat: null,
+  frase: [], falada: false, car: 0, rodaPag: 0, rodaN: 8, tecCols: 6, rodaDoInicio: false, cat: null,
   favs: ['Eu quero água', 'Estou com dor', 'Obrigado'],
   escala: 1, debounce: 0, falarPalavra: true, novaAposFalar: true, lerDestaque: false,
   varredura: false, velocidade: 1500,
@@ -1148,10 +1185,15 @@ function nomeDe(el) {
 const btn = (act, arg, conteudo, cls = '', extra = '') =>
   `<button type="button" class="b ${cls}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''} ${extra}>${conteudo}</button>`;
 // Palavra comprida (ex.: "Otorrinolaringologista", cadastrada pelo usuário) diminui só dentro do próprio botão,
-// em vez de encolher a tela inteira; se ainda assim não couber, quebra dentro do botão.
-const fatorTexto = txt => { const L = Math.max(0, ...String(txt).split(/\s+/).map(w => w.length)); return L <= 9 ? 1 : L <= 12 ? .86 : L <= 15 ? .74 : L <= 18 ? .64 : .56; };
+// em vez de encolher a tela inteira; se ainda assim não couber, quebra dentro do botão. Nunca fica menor que 12 px.
+const maiorPalavra = txt => Math.max(0, ...String(txt).split(/\s+/).map(w => w.length));
+const fatorTexto = txt => { const L = maiorPalavra(txt); return L <= 9 ? 1 : L <= 12 ? .86 : L <= 15 ? .74 : L <= 18 ? .64 : .56; };
+const tamTexto = (f, base = '100%') => `font-size:max(12px, calc(${base} * ${f}))`;
 const icoTxt = (k, txt) => { const p = pic(k), f = fatorTexto(txt);
-  return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${f < 1 ? `<span style="font-size:${Math.round(f * 100)}%">${esc(txt)}</span>` : esc(txt)}</span>`; };
+  return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${f < 1 ? `<span style="${tamTexto(f)}">${esc(txt)}</span>` : esc(txt)}</span>`; };
+// Cartão do carrossel: o nome encolhe para caber na largura do próprio cartão (estreito com letra grande), sem quebrar a palavra.
+const icoTxtCartao = w => { const p = pic(w);
+  return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt"><span class="cabe" style="--L:${Math.max(3, maiorPalavra(w))}">${esc(w)}</span></span>`; };
 
 const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-nome="Frases rápidas" aria-label="Frases rápidas">${RAPIDAS.map(r =>
   btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
@@ -1181,7 +1223,7 @@ function modoCarrossel() {
     <div class="car-linha">
       ${btn('carAnt', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Palavra anterior" data-scan-ordem="3"')}
       ${lado(ant)}
-      ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}" data-scan-ordem="1"`)}
+      ${btn('add', atual, `${icoTxtCartao(atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}" data-scan-ordem="1"`)}
       ${lado(prox)}
       ${btn('carProx', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Próxima palavra" data-scan-ordem="2"')}
     </div>
@@ -1380,18 +1422,23 @@ function tecladoHtml() {
   const desl = pode => (pode ? '' : ' aria-disabled="true"');
   teclas.push(btn('acento', null, '´ ~', 'tecla', `aria-label="Pôr ou trocar o acento da última letra"${desl(S.digitando && trocarAcento(S.digitando) !== S.digitando)}`));
   teclas.push(btn('tecla', ' ', 'Espaço', 'tecla tecla-larga', `aria-label="Espaço"${desl(S.digitando && !S.digitando.endsWith(' '))}`));
-  const nomes = ['Letras A a F', 'Letras G a L', 'Letras M a R', 'Letras S a X', 'Letras Y, Z, Ç, acento e espaço'];
+  const k = S.tecCols === 8 ? 8 : 6;
   let html = '';
-  for (let i = 0, n = 0; i < teclas.length; i += 6, n++) html += `<div class="tec-linha" data-scan="${n + 1}" data-nome="${nomes[n]}">${teclas.slice(i, i + 6).join('')}</div>`;
-  return `<div class="tec" role="group" aria-label="Teclado de letras">${html}</div>`;
+  for (let i = 0, n = 0; i < teclas.length; i += k, n++) {
+    const letras = LETRAS.slice(i, i + k);
+    // Nome do bloco na varredura: "Letras A a F" ... "Letras Y, Z, Ç, acento e espaço"
+    const nome = i + k < teclas.length ? `Letras ${letras[0]} a ${letras[letras.length - 1]}` : `Letras ${letras.join(', ')}, acento e espaço`;
+    html += `<div class="tec-linha" data-scan="${n + 1}" data-nome="${nome}">${teclas.slice(i, i + k).join('')}</div>`;
+  }
+  return `<div class="tec" role="group" aria-label="Teclado de letras" data-cols="${k}">${html}</div>`;
 }
 const visorHtml = () => `<div class="esc-visor" aria-live="polite" aria-label="Palavra escrita">${S.digitando
-  ? `<span class="visor-txt">${esc(S.digitando)}</span>` : '<span class="visor-vazio">Toque nas letras</span>'}<span class="cursor" aria-hidden="true"></span></div>`;
+  ? `<span class="visor-txt"${fatorTexto(S.digitando) < 1 ? ` style="${tamTexto(fatorTexto(S.digitando), '1.7em')}"` : ''}>${esc(S.digitando)}</span>` : '<span class="visor-vazio">Toque nas letras</span>'}<span class="cursor" aria-hidden="true"></span></div>`;
 function previaHtml(antes = '') {
   const w = formatar(S.digitando);
   if (!w) return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}<span class="prev-sem">A palavra aparece aqui</span></div>`;
   const f = pic(w);
-  return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}${f ? `<span class="ico">${f}</span>` : ''}<strong>${esc(w)}</strong>${f ? '' : '<span class="prev-sem">sem figura</span>'}</div>`;
+  return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}${f ? `<span class="ico">${f}</span>` : ''}<strong${fatorTexto(w) < 1 ? ` style="${tamTexto(fatorTexto(w))}"` : ''}>${esc(w)}</strong>${f ? '' : '<span class="prev-sem">sem figura</span>'}</div>`;
 }
 
 function telaPersonalizar() {
@@ -1605,6 +1652,10 @@ function render(volta = 0) {
     const n = palavrasNaRoda();
     if (n !== S.rodaN) { S.rodaN = n; return render(volta + 1); }
   }
+  if ($('.tec', app) && volta < 2) { // 6 ou 8 colunas no teclado de letras
+    const n = colunasTeclado();
+    if (n !== S.tecCols) { S.tecCols = n; return render(volta + 1); }
+  }
   ajustarCaber();
   const barra = $('.c-frase', app); if (barra) barra.scrollTop = barra.scrollHeight;
   if (S.dialogo) $('[data-act="dlgNao"]', app).focus();
@@ -1615,7 +1666,7 @@ function render(volta = 0) {
 /* ---------------- Caber na tela ----------------
    Se a letra escolhida ou uma palavra comprida não couber, a interface diminui a letra só o necessário:
    nada fica cortado, escondido ou com um botão por cima do outro. */
-const AREAS_FIXAS = '.c-modo, .c-rapidas, .c-edit, .tec, .esc, .esc-dir, .des, .des-opcoes, .roda-sat, .ini-corpo';
+const AREAS_FIXAS = '.c-modo, .c-rapidas, .c-edit, .tec, .esc, .esc-dir, .des, .des-opcoes, .des-acoes, .roda-wrap, .roda-sat, .ini-corpo';
 function rola(el) { for (let e = el?.parentElement; e && e !== app; e = e.parentElement) if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) return true; return false; }
 // Parte do botão que aparece: o que passou da borda de uma área que rola (prancha, listas) está escondido e se alcança rolando,
 // não está "por cima" do botão vizinho.
@@ -1635,6 +1686,9 @@ function estoura() {
   for (let i = 0; i < bts.length; i++) {
     const r = rs[i], b = bts[i];
     if (b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 3) return 'texto';
+    // Nome centralizado que passa dos dois lados quase não aparece no scrollWidth (que só conta o lado direito).
+    const t = b.querySelector('.txt');
+    if (t) { const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect(); if (tr.width > 1 && (tr.left < br.left - 1 || tr.right > br.right + 1)) return 'texto'; }
     if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue; // todo rolado para fora da vista
     if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
     for (let j = i + 1; j < bts.length; j++) {
@@ -1663,9 +1717,23 @@ function ajustarCaber(teto = 1) {
 }
 // A roda usa 8, 6 ou 4 palavras conforme o espaço, para os alvos nunca ficarem minúsculos.
 function palavrasNaRoda() { const roda = $('.roda', app); if (!roda) return S.rodaN; const w = roda.offsetWidth; return w < 200 ? 4 : w < 290 ? 6 : 8; }
+// O teclado de letras usa 6 colunas (5 linhas). Em tela deitada e baixa (celular deitado), as 5 linhas de teclas de 44 px
+// não cabem nem com a menor letra: passa para 8 colunas (4 linhas), se a largura der para teclas de 44 px.
+function colunasTeclado() {
+  const tec = $('.tec', app); if (!tec) return S.tecCols;
+  const antes = device.style.getPropertyValue('--caber');
+  device.classList.add('medindo');
+  device.style.setProperty('--caber', '0.7');
+  const gap = parseFloat(getComputedStyle(tec).rowGap) || 0;
+  const cabem5 = tec.clientHeight >= 5 * 44 + 4 * gap - 1, cabem8 = tec.clientWidth >= 8 * 44 + 7 * gap;
+  device.style.setProperty('--caber', antes || '1');
+  void device.offsetWidth; device.classList.remove('medindo');
+  return !cabem5 && cabem8 ? 8 : 6;
+}
 function reajustar() { // depois de mudar o tamanho do aparelho ou carregar as fontes
   device.style.setProperty('--caber', '1');
   if ($('.roda', app) && palavrasNaRoda() !== S.rodaN) return render();
+  if ($('.tec', app) && colunasTeclado() !== S.tecCols) return render();
   ajustarCaber();
 }
 
