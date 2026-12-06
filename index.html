@@ -988,6 +988,10 @@ const IMG = { 'eu': 'eu', 'você': 'voce', 'quero': 'quero', 'quer': 'quero', 'p
   'gosto': 'gosto', 'gosta': 'gosto', 'vou': 'vou', 'vai': 'vou', 'mãe': 'mae', 'pai': 'pai', 'professor': 'professor', 'amigo': 'amigo' };
 // Figuras que faltavam, desenhadas no mesmo traço dos pictogramas do app.
 const SVGS = {
+  // Categorias da prancha: todas no mesmo traço dos pictogramas (contorno azul-escuro, cores claras), nos dois perfis
+  catFavoritas: '<path d="M32 7l7.4 15 16.6 2.4-12 11.7 2.8 16.5L32 44.8l-14.8 7.8 2.8-16.5-12-11.7 16.6-2.4Z" fill="#f4d991"/>',
+  catBasico: '<path d="M12 57V46c0-20 40-20 40 0v11Z" fill="#bfdeef"/><circle cx="32" cy="21" r="12" fill="#edd0a0"/><path d="M20 19q-1-14 12-14t12 14q-5-6-12-6t-12 6Z" fill="#947868"/>',
+  catPessoas: '<g stroke-width="2.6"><path d="M4 57q0-24 17-20 17-4 17 20Z" fill="#bfdeef"/><circle cx="21" cy="25" r="9" fill="#edd0a0"/><path d="M12 23q-1-12 10-11 10 0 9 9l-9-5Z" fill="#947868"/></g><path d="M45 37V20c0-16 16-16 16 0v17Z" fill="#947868"/><path d="M26 57q0-24 19-20 19-4 19 20Z" fill="#b5d2b9"/><circle cx="45" cy="25" r="10" fill="#edd0a0"/><path d="M35 24q0-12 10-12t10 12q-4-6-10-6t-10 6Z" fill="#947868"/>',
   sim: '<circle cx="32" cy="32" r="24" fill="#bfe3c4"/><path d="m19 33 9 9 17-19"/>',
   nao: '<circle cx="32" cy="32" r="24" fill="#f3c1b8"/><path d="m23 23 18 18m0-18L23 41"/>',
   ajuda: '<g transform="translate(31 35) scale(.9) translate(-29.5 -34.5)"><rect x="17.5" y="19" width="7.5" height="19" rx="3.75" fill="#edd0a0"/><rect x="25" y="13" width="7.5" height="25" rx="3.75" fill="#edd0a0"/><rect x="32.5" y="15" width="7.5" height="23" rx="3.75" fill="#edd0a0"/><rect x="40" y="20" width="7.5" height="18" rx="3.75" fill="#edd0a0"/><path d="M17.5 32V42L14.6 38.2A2.95 2.95 0 0 0 10 41.8Q12.8 47.2 17.6 51.2C20.2 54.6 24.6 56 30 56h3c8 0 14.5-5 14.5-13V32Z" fill="#edd0a0" stroke="none"/><path d="M17.5 32V42L14.6 38.2A2.95 2.95 0 0 0 10 41.8Q12.8 47.2 17.6 51.2C20.2 54.6 24.6 56 30 56h3c8 0 14.5-5 14.5-13V32"/></g><path d="M7 11l4 4m-6 8h5m47-12-4 4m6 8h-5"/>',
@@ -1040,10 +1044,10 @@ function pic(k) {
 const bi = nome => (usaLinha() && LINHA[nome]) ? svgLinha(nome, 'bi') : `<img class="bi" src="img/${nome}.webp" alt="" draggable="false">`;
 
 const CATEGORIAS = [
-  { id: 'basico', ico: 'img:eu', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
+  { id: 'basico', ico: 'svg:catBasico', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
   { id: 'necessidades', ico: 'Água', label: 'Necessidades', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
   { id: 'sentimentos', ico: 'feliz', label: 'Sentimentos', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
-  { id: 'pessoas', ico: 'img:mae', label: 'Pessoas', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
+  { id: 'pessoas', ico: 'svg:catPessoas', label: 'Pessoas', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
   { id: 'lugares', ico: 'casa', label: 'Lugares', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
   { id: 'atividades', ico: 'brincar', label: 'Atividades', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
 ];
@@ -1273,7 +1277,7 @@ function modoRoda() {
 function modoPrancha() {
   if (!S.cat) {
     return `<div class="pr">
-      ${btn('cat', 'fav', icoTxt('img:estrela', 'Favoritas'), 'pr-tile')}
+      ${btn('cat', 'fav', icoTxt('svg:catFavoritas', 'Favoritas'), 'pr-tile')}
       ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.ico, c.label), 'pr-tile')).join('')}
     </div>`;
   }

@@ -4,6 +4,14 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.11.1] - 2026-12-06
+
+### Alterado
+- Figuras das categorias da prancha padronizadas no mesmo traço dos pictogramas: contorno azul-escuro e cores claras, iguais nos dois perfis.
+  - **Pessoas:** a mulher, que tinha outro estilo e outras cores, deu lugar a duas pessoas no padrão.
+  - **Básico:** o menino foi redesenhado no padrão.
+  - **Favoritas:** a estrela foi redesenhada no padrão. No Sênior, ela aparecia como ícone de linha, diferente das outras categorias.
+
 ## [0.11.0] - 2026-12-06
 
 ### Alterado
@@ -186,6 +194,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.11.1]: ../../compare/v0.11.0...v0.11.1
 [0.11.0]: ../../compare/v0.10.0...v0.11.0
 [0.10.0]: ../../compare/v0.9.2...v0.10.0
 [0.9.2]: ../../compare/v0.9.1...v0.9.2
