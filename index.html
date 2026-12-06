@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comunica · versão final (protótipo)</title>
+<link rel="icon" href="img/logo.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap">
 <style>
@@ -754,6 +755,18 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device[data-perfil][data-tema="escuro"] { --tinta2: #c2d6e9; }
 
 .device.medindo, .device.medindo * { transition: none !important; }
+/* Palavra maior que o botão quebra dentro dele (sem mudar o tamanho mínimo dos botões, ao contrário de "anywhere") */
+.device .b { overflow-wrap: break-word; }
+
+/* ===== Alto contraste do sistema (Windows/Edge "cores forçadas") =====
+   O sistema apaga fundos e sombras: sem borda, os botões viravam texto solto e ninguém sabia onde tocar. */
+@media (forced-colors: active) {
+  .device .b { border: 2px solid ButtonText !important; }
+  .device .b[aria-pressed="true"], .device .b.principal, .device .b.c-falar { border: 5px double Highlight !important; }
+  .device .b[aria-disabled="true"] { border: 2px dashed GrayText !important; }
+  .device .c-frase, .device .esc-visor, .device .des-frase, .device .dlg, .device .c-modo { border: 2px solid CanvasText !important; }
+  .device .b:focus-visible, .device .scan-item, .device .scan-grupo { outline-color: Highlight !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
@@ -1021,21 +1034,26 @@ const S = {
 };
 S.minhas.forEach(m => CATEGORIAS.find(c => c.id === m.cat)?.palavras.push(m.label));
 
+const TELAS = ['comunicar', 'inicio', 'menu', 'ajustes', 'favoritos', 'personalizar', 'pzCategoria', 'pzLista', 'letras',
+  'desafio', 'perfil', 'sobre', 'abertura', 'rapidas', 'rapidaEscolher'];
+const slotValido = i => Number.isInteger(i) && i >= 2 && i < RAPIDAS.length; // Sim e Não (0 e 1) nunca são trocadas
 (function lerUrl() {
   const p = new URLSearchParams(location.search);
-  if (p.get('tam')) S.tam = p.get('tam');
-  if (p.get('perfil')) S.perfil = p.get('perfil');
-  if (p.get('tema')) S.tema = p.get('tema');
+  // Só valores conhecidos: um endereço com erro de digitação nunca quebra a tela nem deixa o app sem cor.
+  const de = (nome, validos) => (validos.includes(p.get(nome)) ? p.get(nome) : null);
+  S.tam = de('tam', ['800x480', '1024x600', '375x667', 'livre']) || S.tam;
+  S.perfil = de('perfil', ['senior', 'junior']) || S.perfil;
+  S.tema = de('tema', ['escuro', 'claro']) || S.tema;
   if (p.get('figuras') === '1') { S.figuras = '1'; S.lerDestaque = true; }
-  if (p.get('modo')) S.modo = S.modoPadrao = p.get('modo');
-  if (p.get('abrir')) S.abrirEm = p.get('abrir');
-  S.tela = p.get('tela') || (p.get('abertura') === '0' ? S.abrirEm : 'abertura');
-  if (p.get('frase')) S.frase = p.get('frase').split(',');
-  if (p.get('cat')) S.cat = p.get('cat');
+  const modo = de('modo', ['carrossel', 'roda', 'prancha']); if (modo) S.modo = S.modoPadrao = modo;
+  S.abrirEm = de('abrir', ['comunicar', 'inicio']) || S.abrirEm;
+  S.tela = de('tela', TELAS) || (p.get('abertura') === '0' ? S.abrirEm : 'abertura');
+  if (p.get('frase')) S.frase = p.get('frase').split(',').map(w => w.trim()).filter(Boolean).slice(0, 60);
+  S.cat = de('cat', ['fav', ...CATEGORIAS.map(c => c.id)]);
   if (p.get('varredura') === '1') S.varredura = true;
-  if (p.get('dig')) S.digitando = p.get('dig');
+  if (p.get('dig')) S.digitando = p.get('dig').slice(0, 24);
   if (p.get('des')) S.desInicial = Number(p.get('des'));
-  if (p.get('slot')) S.slot = Number(p.get('slot'));
+  if (slotValido(Number(p.get('slot')))) S.slot = Number(p.get('slot'));
   // Tela aberta pelo endereço: o Voltar leva ao Menu, como se o usuário tivesse vindo por ele.
   if (!['comunicar', 'inicio', 'abertura'].includes(S.tela)) S.hist = S.tela === 'menu' ? [S.abrirEm] : [S.abrirEm, 'menu'];
 })();
@@ -1060,44 +1078,56 @@ function trocarAcento(t) {
 }
 
 /* ---------------- Voz ---------------- */
-function vozPt() { return speechSynthesis.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('pt')); }
-let fimFalaTimer;
+// A voz é opcional: sem síntese de fala (ou com ela quebrada) o app abre e funciona igual, só sem som.
+const sintese = () => { try { return window.speechSynthesis || null; } catch (e) { return null; } };
+function vozPt() { try { return sintese()?.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('pt')); } catch (e) { return undefined; } }
+let fimFalaTimer, falaAtual = 0;
 // Mensagem para o interlocutor: aparece grande na barra da frase enquanto é falada.
 const EXIBIR_MIN_MS = 2500; // a mensagem fica legível para o interlocutor mesmo se a voz falhar ou for curta
+const FALA_MAX_MS = 30000;  // limite de segurança se o navegador nunca avisar o fim da fala
 function falarMensagem(texto) {
   if (!texto) return;
+  // Cada mensagem tem um número: o "fim" atrasado de uma fala cancelada (PARAR e FALAR de novo) não fecha a nova.
+  const id = ++falaAtual;
   S.falando = true; S.exibindo = texto; atualizarBarra();
   const inicio = performance.now();
-  const encerrar = () => { clearTimeout(fimFalaTimer); if (!S.falando) return; S.falando = false; S.exibindo = null; atualizarBarra(); };
+  const encerrar = () => { if (id !== falaAtual) return; clearTimeout(fimFalaTimer); if (!S.falando) return; S.falando = false; S.exibindo = null; atualizarBarra(); };
   const terminar = () => {
+    if (id !== falaAtual) return;
     const falta = EXIBIR_MIN_MS - (performance.now() - inicio);
     if (falta > 0) { clearTimeout(fimFalaTimer); fimFalaTimer = setTimeout(encerrar, falta); } else encerrar();
   };
-  clearTimeout(fimFalaTimer);
-  fimFalaTimer = setTimeout(encerrar, Math.max(EXIBIR_MIN_MS, texto.length * 110)); // garante a volta mesmo sem voz instalada
-  if (!('speechSynthesis' in window)) return;
+  // Garante a volta mesmo sem voz instalada; se a voz ainda estiver falando (voz lenta), espera ela terminar,
+  // para a frase não sumir no meio e o PARAR continuar disponível.
+  const vigiar = ms => { clearTimeout(fimFalaTimer); fimFalaTimer = setTimeout(() => {
+    if (sintese()?.speaking && performance.now() - inicio < FALA_MAX_MS) vigiar(400); else encerrar();
+  }, ms); };
+  vigiar(Math.max(EXIBIR_MIN_MS, texto.length * 110));
+  const sv = sintese(); if (!sv) return;
   try {
-    speechSynthesis.cancel();
+    sv.cancel();
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = 'pt-BR'; u.rate = 0.9;
     const v = vozPt(); if (v) u.voice = v;
     u.onend = terminar; u.onerror = terminar;
-    speechSynthesis.speak(u);
+    sv.speak(u);
   } catch (err) { console.warn('Voz indisponível', err); }
 }
 // Palavra escolhida ou leitura do destaque: curta e sem ocupar a barra.
 function falarCurto(texto, volume = 1) {
-  if (!texto || !('speechSynthesis' in window) || S.falando) return;
+  const sv = sintese();
+  if (!texto || !sv || S.falando) return;
   try {
-  speechSynthesis.cancel();
+  sv.cancel();
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'pt-BR'; u.rate = 1; u.volume = volume;
   const v = vozPt(); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  sv.speak(u);
   } catch (err) { console.warn('Voz indisponível', err); } // sem voz instalada o app continua funcionando
 }
 function pararFala() {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  falaAtual++; // o fim da fala interrompida não age mais
+  try { sintese()?.cancel(); } catch (e) { /* sem voz: só limpa a barra */ }
   clearTimeout(fimFalaTimer);
   S.falando = false; S.exibindo = null; atualizarBarra();
 }
@@ -1117,7 +1147,11 @@ function nomeDe(el) {
 /* ---------------- Pedaços de tela ---------------- */
 const btn = (act, arg, conteudo, cls = '', extra = '') =>
   `<button type="button" class="b ${cls}" data-act="${act}"${arg != null ? ` data-arg="${esc(arg)}"` : ''} ${extra}>${conteudo}</button>`;
-const icoTxt = (k, txt) => { const p = pic(k); return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${esc(txt)}</span>`; };
+// Palavra comprida (ex.: "Otorrinolaringologista", cadastrada pelo usuário) diminui só dentro do próprio botão,
+// em vez de encolher a tela inteira; se ainda assim não couber, quebra dentro do botão.
+const fatorTexto = txt => { const L = Math.max(0, ...String(txt).split(/\s+/).map(w => w.length)); return L <= 9 ? 1 : L <= 12 ? .86 : L <= 15 ? .74 : L <= 18 ? .64 : .56; };
+const icoTxt = (k, txt) => { const p = pic(k), f = fatorTexto(txt);
+  return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${f < 1 ? `<span style="font-size:${Math.round(f * 100)}%">${esc(txt)}</span>` : esc(txt)}</span>`; };
 
 const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-nome="Frases rápidas" aria-label="Frases rápidas">${RAPIDAS.map(r =>
   btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
@@ -1145,11 +1179,11 @@ function modoCarrossel() {
   return `<div class="car">
     <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
     <div class="car-linha">
-      ${btn('carAnt', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Palavra anterior"')}
+      ${btn('carAnt', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Palavra anterior" data-scan-ordem="3"')}
       ${lado(ant)}
-      ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
+      ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}" data-scan-ordem="1"`)}
       ${lado(prox)}
-      ${btn('carProx', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Próxima palavra"')}
+      ${btn('carProx', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Próxima palavra" data-scan-ordem="2"')}
     </div>
   </div>`;
 }
@@ -1219,6 +1253,9 @@ function atualizarBarra() {
     barra.innerHTML = barraHtml();
     barra.classList.toggle('exibindo', Boolean(S.exibindo));
     barra.scrollTop = barra.scrollHeight;
+    // A barra mudou de altura (mensagem grande ↔ frase em várias linhas): se algo deixou de caber, a letra diminui
+    // só o necessário. Nunca aumenta aqui, para a tela não "pular" a cada fala.
+    if (estoura()) ajustarCaber(Number(device.style.getPropertyValue('--caber')) || 1);
   }
   const f = $('.c-falar', app);
   if (f) {
@@ -1339,8 +1376,10 @@ function telaFavoritos() {
 /* ---- Teclado de letras (Personalizar e "Aa Letras"): linhas viram blocos da varredura ---- */
 function tecladoHtml() {
   const teclas = LETRAS.map(l => btn('tecla', l, l, 'tecla', `aria-label="Letra ${l}"`));
-  teclas.push(btn('acento', null, '´ ~', 'tecla', 'aria-label="Pôr ou trocar o acento da última letra"'));
-  teclas.push(btn('tecla', ' ', 'Espaço', 'tecla tecla-larga', 'aria-label="Espaço"'));
+  // Acento e Espaço ficam desligados quando não fariam nada (letra sem acento, palavra vazia ou já com espaço no fim).
+  const desl = pode => (pode ? '' : ' aria-disabled="true"');
+  teclas.push(btn('acento', null, '´ ~', 'tecla', `aria-label="Pôr ou trocar o acento da última letra"${desl(S.digitando && trocarAcento(S.digitando) !== S.digitando)}`));
+  teclas.push(btn('tecla', ' ', 'Espaço', 'tecla tecla-larga', `aria-label="Espaço"${desl(S.digitando && !S.digitando.endsWith(' '))}`));
   const nomes = ['Letras A a F', 'Letras G a L', 'Letras M a R', 'Letras S a X', 'Letras Y, Z, Ç, acento e espaço'];
   let html = '';
   for (let i = 0, n = 0; i < teclas.length; i += 6, n++) html += `<div class="tec-linha" data-scan="${n + 1}" data-nome="${nomes[n]}">${teclas.slice(i, i + 6).join('')}</div>`;
@@ -1458,7 +1497,7 @@ function telaPerfil() {
       <section class="secao"><h2>Sugestões para a equipe</h2>
         <div class="ajuste" data-scan="4" data-nome="Sugestões">
           <label for="sugestao">Como podemos melhorar?<small>Para o cuidador ou terapeuta escrever.</small></label>
-          <textarea id="sugestao" rows="3">${esc(S.sugestao)}</textarea>
+          <textarea id="sugestao" rows="3">${esc(S.rascunho ?? S.sugestao)}</textarea>
           <div class="opcoes">${btn('sugestaoSalvar', null, 'Salvar sugestão')}</div>
         </div>
       </section>
@@ -1533,7 +1572,8 @@ function telaAbertura() {
 }
 
 function telaGenerica() {
-  return `<div class="tela">${cabecalho(S.tela)}<div class="corpo"><div class="aviso-tela">Tela não encontrada.</div></div></div>`;
+  return `<div class="tela">${cabecalho('Tela não encontrada')}<div class="corpo"><div class="aviso-tela">
+    ${btn('modo', S.modoPadrao, `${bi('voltar')}Ir para Comunicar`, 'principal', 'data-scan="2"')}</div></div></div>`;
 }
 
 function dialogoHtml() {
@@ -1577,15 +1617,26 @@ function render(volta = 0) {
    nada fica cortado, escondido ou com um botão por cima do outro. */
 const AREAS_FIXAS = '.c-modo, .c-rapidas, .c-edit, .tec, .esc, .esc-dir, .des, .des-opcoes, .roda-sat, .ini-corpo';
 function rola(el) { for (let e = el?.parentElement; e && e !== app; e = e.parentElement) if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) return true; return false; }
+// Parte do botão que aparece: o que passou da borda de uma área que rola (prancha, listas) está escondido e se alcança rolando,
+// não está "por cima" do botão vizinho.
+function parteVisivel(b) {
+  const r = b.getBoundingClientRect(); let v = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  for (let e = b.parentElement; e && e !== app; e = e.parentElement) {
+    const cs = getComputedStyle(e);
+    if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX)) { const q = e.getBoundingClientRect(); v = { left: Math.max(v.left, q.left), top: Math.max(v.top, q.top), right: Math.min(v.right, q.right), bottom: Math.min(v.bottom, q.bottom) }; }
+  }
+  return v;
+}
 function estoura() {
   const D = device.getBoundingClientRect();
   const raiz = $('.dlg', app) || app;
   const bts = [...raiz.querySelectorAll('button')].filter(b => b.getClientRects().length);
-  const rs = bts.map(b => b.getBoundingClientRect());
+  const rs = bts.map(parteVisivel);
   for (let i = 0; i < bts.length; i++) {
     const r = rs[i], b = bts[i];
-    if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
     if (b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 3) return 'texto';
+    if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue; // todo rolado para fora da vista
+    if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
     for (let j = i + 1; j < bts.length; j++) {
       const q = rs[j];
       if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) return 'sobrepostos';
@@ -1594,13 +1645,13 @@ function estoura() {
   for (const el of raiz.querySelectorAll(AREAS_FIXAS)) if (el.scrollHeight > el.clientHeight + 3 || el.scrollWidth > el.clientWidth + 3) return 'area';
   return '';
 }
-function ajustarCaber() {
+function ajustarCaber(teto = 1) {
   // Sem transições enquanto mede: a tecla da roda "deslizava" até o novo lugar e a medida pegava a posição antiga.
   device.classList.add('medindo');
   try {
-    device.style.setProperty('--caber', '1');
-    if (!estoura()) return 1;
-    let lo = 0.7, hi = 1, ok = 0.7;
+    device.style.setProperty('--caber', String(teto));
+    if (!estoura()) return teto;
+    let lo = 0.7, hi = teto, ok = 0.7;
     for (let i = 0; i < 6; i++) { // busca binária: a maior letra que cabe
       const m = (lo + hi) / 2;
       device.style.setProperty('--caber', m.toFixed(3));
@@ -1740,7 +1791,7 @@ const ACOES = {
   // Perfil, conta e versão com figuras
   sugestaoSalvar() {
     const t = $('#sugestao')?.value.trim() || '';
-    S.sugestao = t; aviso(t ? 'Sugestão salva. Obrigado!' : 'Escreva a sugestão primeiro');
+    S.sugestao = t; S.rascunho = null; aviso(t ? 'Sugestão salva. Obrigado!' : 'Escreva a sugestão primeiro');
   },
   sair() {
     S.dialogo = { titulo: 'Sair desta conta?', texto: 'Para usar de novo, será preciso entrar na conta.', nao: 'Ficar', sim: 'Sair da conta',
@@ -1759,9 +1810,9 @@ const ACOES = {
     falarCurto('O Comunica é um app de comunicação alternativa. Escolha as palavras, toque em Falar, e a frase aparece grande para quem ouve.');
   },
   // Frases rápidas
-  slotEscolher(i) { S.slot = Number(i); go('rapidaEscolher'); },
+  slotEscolher(i) { if (!slotValido(Number(i))) return; S.slot = Number(i); go('rapidaEscolher'); },
   slotTrocar(id) {
-    const c = CATALOGO_RAPIDAS.find(x => x.id === id); if (!c) return;
+    const c = CATALOGO_RAPIDAS.find(x => x.id === id); if (!c || !slotValido(S.slot)) return;
     RAPIDAS[S.slot] = { ...c };
     S.tela = S.hist.pop() || 'rapidas'; render();
     aviso(`Agora a frase rápida diz “${c.fala}”`);
@@ -1772,6 +1823,7 @@ const ACOES = {
 let ultimoToque = 0;
 // Firefox: arrastar uma figura cancelaria o toque. Nada no app é arrastável.
 app.addEventListener('dragstart', e => e.preventDefault());
+app.addEventListener('input', e => { if (e.target.id === 'sugestao') S.rascunho = e.target.value; });
 
 app.addEventListener('click', e => {
   if (!e.target.closest('button')) return;
@@ -1795,9 +1847,11 @@ function grupos() {
   return [...raiz.querySelectorAll('[data-scan]')]
     .filter(visivel)
     .sort((a, b) => Number(a.dataset.scan) - Number(b.dataset.scan))
-    .map(el => ({ el, itens: el.matches('button') ? [el].filter(usavel) : [...el.querySelectorAll('button')].filter(usavel) }))
+    .map(el => ({ el, itens: el.matches('button') ? [el].filter(usavel) : ordemVarredura([...el.querySelectorAll('button')].filter(usavel)) }))
     .filter(g => g.itens.length);
 }
+// Dentro de um bloco, data-scan-ordem coloca primeiro o que mais se usa (ex.: a palavra do carrossel antes das setas).
+const ordemVarredura = itens => itens.map((el, i) => [Number(el.dataset.scanOrdem || 99), i, el]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 function limparDestaque() { app.querySelectorAll('.scan-grupo, .scan-item').forEach(el => el.classList.remove('scan-grupo', 'scan-item')); }
 function lerDestaque(el) { if (S.lerDestaque) falarCurto(nomeDe(el), 0.6); }
 function passo() {
@@ -1878,10 +1932,12 @@ function acionar() {
 document.addEventListener('keydown', e => {
   const naBarra = e.target.closest?.('.dev');
   if (e.target.matches?.('textarea, input') && e.key !== 'Escape') return; // campo de texto do cuidador
+  // Tecla segurada não repete: quem demora a soltar não fala duas vezes, não apaga tudo nem pula vários botões.
+  if (e.repeat && !naBarra) { e.preventDefault(); return; }
   // Nas telas com teclado de letras, o teclado físico também escreve.
   if ((S.tela === 'personalizar' || S.tela === 'letras') && !S.dialogo && !naBarra && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (/^[a-zà-üç]$/i.test(e.key)) { e.preventDefault(); ACOES.tecla(e.key.toUpperCase()); return; }
-    if (e.key === 'Backspace' && S.digitando) { e.preventDefault(); ACOES.apagarLetra(); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); if (S.digitando) ACOES.apagarLetra(); return; } // apagar demais não sai da tela
   }
   if (e.key === 'Tab' && S.dialogo) { // foco preso no diálogo
     const bts = [...app.querySelectorAll('.dlg button')];
@@ -1962,8 +2018,8 @@ document.fonts?.addEventListener?.('loadingdone', reajustar);
 document.fonts?.ready?.then(reajustar);
 aplicarEscalaTela();
 
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
+try { sintese()?.getVoices(); } catch (e) { /* sem voz instalada */ } // pede a lista de vozes cedo (o Chrome carrega aos poucos)
 </script>
 </body>
 </html>
