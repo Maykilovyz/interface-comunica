@@ -714,8 +714,13 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 /* Carrossel: setas e cartões encolhem com a área de palavras em vez de vazar para os lados */
 .device .car-seta { width: min(4.4em, 16cqw); min-width: 44px; }
 .device .car-card, .device .car-lado { min-width: 0; }
-/* Roda: com 4 palavras quando o espaço é muito pequeno, as teclas continuam grandes */
-.roda[data-n="4"] { --w: .38; --h: .27; --r: .32; }
+/* Roda: com 4 palavras quando o espaço é muito pequeno, as teclas continuam grandes (sem encostar no centro) */
+.roda[data-n="4"] { --w: .36; --h: .26; --r: .32; }
+/* A medida da roda (--d) é calculada uma vez, na própria roda; as teclas e o centro usam 100cqw da roda.
+   Antes, cada tecla recalculava "100cqh − 5em" com a própria letra (menor que a da roda), ficava maior
+   que a roda e invadia as vizinhas, o centro e os botões de baixo. */
+.roda { container-type: size; }
+.roda > * { --d: 100cqw; }
 /* Roda em área estreita: os botões ao lado viram uma linha compacta, com o ícone sobre o texto */
 @container modo (max-aspect-ratio: 1/1) {
   .device .roda-sat { gap: .45em; }
@@ -747,6 +752,8 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .b small, .device .roda-pag, .device .rap-cat .pr-tile small, .device .slot small { color: inherit; opacity: .86; }
 .device .b[aria-pressed="true"] small, .device .b.principal small, .device .ini-com small { opacity: 1; }
 .device[data-perfil][data-tema="escuro"] { --tinta2: #c2d6e9; }
+
+.device.medindo, .device.medindo * { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
@@ -1588,16 +1595,20 @@ function estoura() {
   return '';
 }
 function ajustarCaber() {
-  device.style.setProperty('--caber', '1');
-  if (!estoura()) return 1;
-  let lo = 0.7, hi = 1, ok = 0.7;
-  for (let i = 0; i < 6; i++) { // busca binária: a maior letra que cabe
-    const m = (lo + hi) / 2;
-    device.style.setProperty('--caber', m.toFixed(3));
-    if (estoura()) hi = m; else { ok = m; lo = m; }
-  }
-  device.style.setProperty('--caber', ok.toFixed(3));
-  return ok;
+  // Sem transições enquanto mede: a tecla da roda "deslizava" até o novo lugar e a medida pegava a posição antiga.
+  device.classList.add('medindo');
+  try {
+    device.style.setProperty('--caber', '1');
+    if (!estoura()) return 1;
+    let lo = 0.7, hi = 1, ok = 0.7;
+    for (let i = 0; i < 6; i++) { // busca binária: a maior letra que cabe
+      const m = (lo + hi) / 2;
+      device.style.setProperty('--caber', m.toFixed(3));
+      if (estoura()) hi = m; else { ok = m; lo = m; }
+    }
+    device.style.setProperty('--caber', ok.toFixed(3));
+    return ok;
+  } finally { void device.offsetWidth; device.classList.remove('medindo'); }
 }
 // A roda usa 8, 6 ou 4 palavras conforme o espaço, para os alvos nunca ficarem minúsculos.
 function palavrasNaRoda() { const roda = $('.roda', app); if (!roda) return S.rodaN; const w = roda.offsetWidth; return w < 200 ? 4 : w < 290 ? 6 : 8; }
