@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comunica · versão final (protótipo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Baloo+2:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap">
 <style>
 /* ===== Página de demonstração (fora do aparelho) ===== */
 * { box-sizing: border-box; }
@@ -48,25 +48,31 @@ body {
 .device[data-tam="livre"]    { width: min(100%, 1400px); height: calc(100vh - 190px); min-height: 420px; }
 
 /* Cores por perfil e tema. Contornos com contraste >= 3:1 (WCAG 1.4.11). */
+/* Identidade visual do app original (adulto: azul-marinho + azul; infantil: cenário do quarto + amarelo).
+   Contornos com contraste >= 3:1 (WCAG 1.4.11); tons originais escurecidos/clareados só onde faltava contraste. */
 .device[data-perfil="senior"][data-tema="escuro"] {
-  --bg1:#0b1f31; --bg2:#102f48; --sup:#17344d; --sup2:#1d4260; --borda:#5b84a6;
-  --tinta:#eff7ff; --tinta2:#b3cde4; --acento:#f7c94d; --acento-tinta:#10283d;
+  --bg1:#0b1f31; --bg2:#10304a; --bg3:#0d2740; --sup:#183653; --sup2:#0f293e; --borda:#5f8db5;
+  --tinta:#eef6ff; --tinta2:#a9c4dc; --acento:#2a72c8; --acento-tinta:#ffffff; --acento-sombra:#1f5aa3; --acento-borda:#5aa7ff;
+  --selecao:#1d4468; --selecao-borda:#5aa7ff; --pilula:#24476a; --pilula-tinta:#eff7ff;
   --perigo:#ff8a80; --perigo-tinta:#2b0705; --sim:#5cc28a; --nao:#ef7b7b; --alerta:#ffb15c; --foco:#ffe066;
 }
 .device[data-perfil="senior"][data-tema="claro"] {
-  --bg1:#d6ecff; --bg2:#f4faff; --sup:#ffffff; --sup2:#e7f2fc; --borda:#5f8fb8;
-  --tinta:#103d5d; --tinta2:#3d6684; --acento:#103d5d; --acento-tinta:#ffffff;
-  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#0067c5;
+  --bg1:#dfeeff; --bg2:#eef6ff; --bg3:#d3e7fb; --sup:#ffffff; --sup2:#f4f9ff; --borda:#5a8496;
+  --tinta:#103d5d; --tinta2:#4d6d88; --acento:#2a72c8; --acento-tinta:#ffffff; --acento-sombra:#1f5aa3; --acento-borda:#1f5aa3;
+  --selecao:#e3f0ff; --selecao-borda:#2a72c8; --pilula:#103d5d; --pilula-tinta:#ffffff;
+  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#c2410c;
 }
 .device[data-perfil="junior"][data-tema="escuro"] {
-  --bg1:#241a4f; --bg2:#33236b; --sup:#3d2d80; --sup2:#4a3896; --borda:#9a8ae6;
-  --tinta:#fff8e7; --tinta2:#dcd2ff; --acento:#ffb703; --acento-tinta:#2b1b00;
+  --bg1:#10283d; --bg2:#0a1927; --bg3:#10283d; --sup:#1b344d; --sup2:#16304a; --borda:#5f8db5;
+  --tinta:#eef6ff; --tinta2:#a9c4dc; --acento:#f7c94d; --acento-tinta:#103d5d; --acento-sombra:#e0a527; --acento-borda:#f7c94d;
+  --selecao:#fff2bf; --selecao-borda:#f3c84a; --selecao-tinta:#103d5d; --pilula:#f7c94d; --pilula-tinta:#103d5d;
   --perigo:#ff9b93; --perigo-tinta:#2b0705; --sim:#6fd39a; --nao:#ff8f8f; --alerta:#ffc46b; --foco:#7df9ff;
 }
 .device[data-perfil="junior"][data-tema="claro"] {
-  --bg1:#ffeec2; --bg2:#fff9ea; --sup:#ffffff; --sup2:#fff3d6; --borda:#b7791f;
-  --tinta:#3b2600; --tinta2:#6e5420; --acento:#c2410c; --acento-tinta:#ffffff;
-  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#2563eb;
+  --bg1:#eaf6ff; --bg2:#cfe8fb; --bg3:#eaf6ff; --sup:#ffffff; --sup2:#ffffff; --borda:#5a8496;
+  --tinta:#103d5d; --tinta2:#4d6d88; --acento:#f7c94d; --acento-tinta:#103d5d; --acento-sombra:#e0a527; --acento-borda:#a16207;
+  --selecao:#fff2bf; --selecao-borda:#a16207; --selecao-tinta:#103d5d; --pilula:#103d5d; --pilula-tinta:#ffffff;
+  --perigo:#b42318; --perigo-tinta:#ffffff; --sim:#1e7b45; --nao:#b42318; --alerta:#b45309; --foco:#1d4ed8;
 }
 .device[data-perfil="junior"] .b { border-radius: 1.3em; }
 
@@ -295,6 +301,93 @@ body {
 .device[data-figuras="1"] .pr-tile { --pic: 3.9em; }
 .device[data-figuras="1"] .car-card { --pic: 7.5em; }
 @container device (orientation: portrait) { .rap { --pic: 1.7em; } .c-edit .bi { width: 1.6em; height: 1.6em; } }
+
+
+/* ===== Identidade visual do app original ===== */
+/* Fundos: adulto com o degradê azul-marinho e brilho no canto; infantil com o cenário do quarto do Guri sob véu */
+.device[data-perfil="senior"][data-tema="escuro"] {
+  background: radial-gradient(120% 90% at 100% 100%, rgba(90,167,255,.13), transparent 55%),
+              linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg3));
+}
+.device[data-perfil="senior"][data-tema="claro"] {
+  background: radial-gradient(110% 80% at 0% 0%, #ffffff, transparent 60%), linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg3));
+}
+.device[data-perfil="junior"][data-tema="escuro"] {
+  --cena: url("img/cena-quarto.webp");
+  background: linear-gradient(180deg, rgba(16,40,61,.78), rgba(10,25,39,.93)), var(--cena) center / cover no-repeat, var(--bg2);
+}
+.device[data-perfil="junior"][data-tema="claro"] {
+  --cena: url("img/cena-quarto.webp");
+  background: radial-gradient(90% 70% at 50% 45%, rgba(255,255,255,.72), transparent 75%),
+              linear-gradient(180deg, rgba(234,246,255,.62), rgba(207,232,251,.78)), var(--cena) center / cover no-repeat, var(--bg2);
+}
+.device[data-perfil="junior"][data-tam="375x667"] { --cena: url("img/cena-quarto-retrato.webp"); }
+
+/* Tipografia: Manrope no corpo, Nunito 900 nos títulos e palavras grandes (adulto); Nunito + Baloo 2 (infantil) */
+.device[data-perfil="junior"] { font-family: 'Nunito', system-ui, sans-serif; }
+.device[data-perfil="junior"] .b { font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; }
+.device[data-perfil="senior"] .cab h1, .device[data-perfil="senior"] .car-card .txt,
+.device[data-perfil="senior"] .exibe-texto, .device[data-perfil="senior"] .c-falar { font-family: 'Nunito', 'Manrope', sans-serif; font-weight: 900; }
+.device[data-perfil="junior"] .cab h1, .device[data-perfil="junior"] .car-card .txt,
+.device[data-perfil="junior"] .exibe-texto, .device[data-perfil="junior"] .dlg h2 { font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; }
+.chip { font-family: inherit; }
+
+/* Cartões: superfície do app original, raio maior e sombra 3D suave */
+.b { border-width: 2px; border-radius: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.28), 0 10px 22px rgba(0,0,0,.16); }
+.device[data-tema="claro"] .b { box-shadow: 0 4px 0 rgba(95,140,170,.22), 0 10px 20px rgba(16,61,93,.08); }
+.device[data-perfil="junior"] .b { border-radius: 20px; }
+.b:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.device[data-perfil="junior"][data-tema="escuro"] .b, .device[data-perfil="junior"] .c-modo { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* Ação principal (Falar, Comunicar, opção marcada): azul 3D no adulto, amarelo 3D no infantil */
+.c-falar:not([aria-disabled="true"]):not(.parar), .ini-com, .b[aria-pressed="true"], .perigo-cheio {
+  box-shadow: 0 5px 0 var(--acento-sombra), 0 12px 24px rgba(0,0,0,.18);
+}
+.c-falar:not([aria-disabled="true"]):not(.parar), .ini-com, .b[aria-pressed="true"] { border-color: var(--acento-borda); }
+.perigo-cheio { box-shadow: 0 5px 0 color-mix(in srgb, var(--perigo) 70%, #000), 0 12px 24px rgba(0,0,0,.18); }
+.c-falar:not([aria-disabled="true"]):not(.parar):active, .ini-com:active { box-shadow: 0 1px 0 var(--acento-sombra); }
+.c-falar.parar { border-color: var(--acento-borda); }
+
+/* Palavra em destaque do carrossel: como o cartão selecionado do original */
+.car-card { background: var(--selecao); border: 3px solid var(--selecao-borda); color: var(--selecao-tinta, var(--tinta));
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--selecao-borda) 28%, transparent), 0 14px 30px rgba(0,0,0,.25); border-radius: 22px; }
+.car-lado { border-style: solid; opacity: .8; }
+.car-card .car-pos { color: inherit; opacity: .8; }
+.pr:has(.sobretitulo) { grid-template-rows: auto; }
+.pr .sobretitulo { align-self: center; margin-top: .1em; }
+.device[data-perfil="junior"] .car-card .ico { background: transparent; }
+
+/* Barra da frase: campo do original, com o rótulo "MINHA FRASE" */
+.c-frase { background: var(--sup2); border: 2px solid var(--borda); border-radius: 18px; }
+.device[data-tema="claro"] .c-frase { box-shadow: 0 6px 18px rgba(16,61,93,.10); }
+.chip { background: var(--sup); border-color: var(--borda); border-radius: 12px; }
+.device[data-perfil="junior"] .chip { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+.c-frase.exibindo { background: var(--acento); border-color: var(--acento-borda); color: var(--acento-tinta); }
+
+/* Área do modo: painel de vidro, como os cartões do original */
+.c-modo { background: color-mix(in srgb, var(--sup) 55%, transparent); border: 1px solid color-mix(in srgb, var(--borda) 60%, transparent); border-radius: 22px; }
+.device[data-tema="claro"] .c-modo { background: rgba(255,255,255,.55); }
+
+/* Sobretítulos em pílula ("QUEM ESTÁ FALANDO?" do original) */
+.sobretitulo { display: inline-block; justify-self: center; width: auto; background: var(--pilula); color: var(--pilula-tinta);
+               font-family: 'Manrope', sans-serif; font-weight: 800; font-size: .78em; letter-spacing: .14em; padding: .35em 1em; border-radius: 999px; }
+.pr .sobretitulo { justify-self: start; }
+.secao h2 { font-family: 'Manrope', sans-serif; font-weight: 800; letter-spacing: .14em; font-size: .8em; }
+
+/* Teclado circular: disco do original */
+.roda { background: radial-gradient(circle, color-mix(in srgb, var(--sup) 90%, transparent) 0 69%, transparent 70%);
+        box-shadow: inset 0 0 0 2px var(--borda), 0 18px 40px rgba(0,0,0,.25); }
+.roda-centro { background: var(--sup2); }
+.device[data-perfil="junior"] .roda-centro { background: #ffffff; color: #103d5d; }
+
+/* Telas secundárias: cartões do painel de configurações do original */
+.ajuste, .aviso-tela { background: color-mix(in srgb, var(--sup) 92%, transparent); border: 1px solid color-mix(in srgb, var(--borda) 55%, transparent); border-radius: 20px; }
+.dlg { border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.cab h1 { font-size: 1.5em; letter-spacing: .01em; }
+.cab .logo { height: 3em; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+
+/* Foco/varredura: anel bem diferente da cor de ação (amarelo no adulto, ciano/azul no infantil) */
+.scan-item { box-shadow: 0 0 0 .55em color-mix(in srgb, var(--foco) 38%, transparent) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
