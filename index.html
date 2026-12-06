@@ -679,6 +679,19 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .b[aria-disabled="true"] { opacity: 1; box-shadow: none; }
 .device .b[aria-disabled="true"] > * { opacity: .4; }
 
+
+/* ===== Roda de palavras: figura + nome, páginas e centro ===== */
+.roda[data-n="6"] { --w: .29; --h: .23; --r: .35; }
+.roda[data-n="8"] { --w: .23; --h: .2;  --r: .36; }
+.roda-tecla { flex-direction: column; gap: .08em; line-height: 1.05; font-size: max(12px, calc(var(--d) * .045));
+              --pic: calc(var(--d) * .085); }
+.roda-tecla .txt { max-width: 100%; overflow-wrap: anywhere; }
+.device[data-figuras="1"] .roda-tecla .ico + .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.device[data-figuras="1"] .roda-tecla { --pic: calc(var(--d) * .13); }
+.roda-centro { gap: .15em; line-height: 1.1; }
+.roda-centro .bi { width: 1.5em; height: 1.5em; }
+.roda-pag { display: block; font-size: .86em; font-weight: 600; opacity: .85; margin-top: .1em; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -1073,19 +1086,31 @@ function modoCarrossel() {
   </div>`;
 }
 
+// A roda pagina por todas as palavras: primeiro as sugestões para a palavra anterior, depois as de sempre e as das categorias.
+function palavrasRoda() {
+  const vistos = new Set(), lista = [];
+  for (const w of [...sugestoes(), ...PROXIMAS._, ...CATEGORIAS.flatMap(c => c.palavras)]) {
+    const k = w.toLowerCase();
+    if (!vistos.has(k)) { vistos.add(k); lista.push(w); }
+  }
+  return lista;
+}
+
 function modoRoda() {
-  const base = sugestoes();
-  const n = Math.min(S.rodaN, base.length);
-  const ini = (S.rodaPag * n) % base.length;
-  const palavras = Array.from({ length: n }, (_, k) => base[(ini + k) % base.length]);
+  const lista = palavrasRoda();
+  const n = S.rodaN;
+  const total = Math.ceil(lista.length / n);
+  const pag = ((S.rodaPag % total) + total) % total;
+  const palavras = lista.slice(pag * n, pag * n + n);
   const nGeo = n <= 6 ? 6 : 8;
+  const noInicio = pag === 0 && (S.rodaDoInicio || S.falada || !S.frase.length);
   return `<div class="roda-wrap">
-    <div class="roda" data-n="${nGeo}" style="--n:${n}">
-      ${palavras.map((w, k) => btn('add', w, esc(w), 'roda-tecla', `style="--i:${k}"`)).join('')}
-      ${btn('rodaInicio', null, '<span aria-hidden="true">⟲</span><span>Palavras iniciais</span>', 'roda-centro')}
+    <div class="roda" data-n="${nGeo}" style="--n:${palavras.length}">
+      ${palavras.map((w, k) => btn('add', w, icoTxt(w, w), 'roda-tecla', `style="--i:${k}" data-nome="${esc(w)}"`)).join('')}
+      ${btn('rodaInicio', null, `${bi('voltar')}<span>Palavras iniciais</span>`, 'roda-centro', `data-nome="Palavras iniciais"${noInicio ? ' aria-disabled="true"' : ''}`)}
     </div>
     <div class="roda-sat">
-      ${btn('rodaMais', null, `${bi('recarregar')}Mais palavras`)}
+      ${btn('rodaMais', null, `${bi('recarregar')}<span>Mais palavras<small class="roda-pag">${pag + 1} de ${total}</small></span>`, '', `aria-label="Mais palavras, página ${pag + 1} de ${total}"`)}
       ${btn('rodaLetras', null, 'Aa Letras')}
       ${btn('corrigir', null, `${bi('concluir')}Corrigir frase`)}
     </div>
@@ -1523,7 +1548,7 @@ const ACOES = {
   dlgNao() { S.dialogo = null; render(); },
   carAnt() { S.car--; render(); },
   carProx() { S.car++; render(); },
-  rodaInicio() { S.rodaDoInicio = true; S.rodaPag = 0; render(); },
+  rodaInicio() { S.rodaDoInicio = true; S.rodaPag = 0; render(); aviso('Palavras iniciais'); },
   rodaMais() { S.rodaPag++; render(); },
   rodaLetras() { S.digitando = ''; go('letras'); },
   corrigir() { aviso(S.frase.length ? 'No app real: a IA corrige a frase' : 'Monte uma frase primeiro'); },
