@@ -38,10 +38,6 @@ export const ESTADOS = [
   ['rapidas', `S.tela='rapidas'; ${H}`],
   ['rapidaEscolher', `S.tela='rapidaEscolher'; S.slot=2; S.hist=[S.abrirEm,'menu','ajustes','rapidas'];`],
   ['abertura', `S.tela='abertura'; S.hist=[];`],
-  ['fig-carrossel', `S.figuras='1'; S.tela='comunicar'; S.modo='carrossel'; S.frase=['Eu','Quero'];`],
-  ['fig-roda', `S.figuras='1'; S.tela='comunicar'; S.modo='roda';`],
-  ['fig-prancha', `S.figuras='1'; S.tela='comunicar'; S.modo='prancha'; S.cat='necessidades';`],
-  ['fig-desafio', `S.figuras='1'; S.tela='desafio'; S.desInicial=2; S.des=null; ${H}`],
 ];
 export const FIXOS = ['800x480', '1024x600', '375x667'];
 export const LIVRES = [[1920, 1080], [1366, 768], [1280, 800], [768, 1024], [667, 375], [360, 740]];

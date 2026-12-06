@@ -4,6 +4,14 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.10.0] - 2026-12-06
+
+### Removido
+- Modo "Só figuras" (versão não letrada), que trocava o nome das palavras pela figura. A versão não letrada não faz mais parte do projeto.
+  - Saiu a opção "Leitura" dos Ajustes e do Perfil, o botão da barra de demonstração e o parâmetro `?figuras=1` do endereço.
+  - As palavras continuam com figura e nome, e o Menu continua com figuras.
+- Os 4 estados de teste do modo (`fig-*`). A varredura passa de 2.400 para 2.160 telas.
+
 ## [0.9.2] - 2026-12-06
 
 ### Corrigido
@@ -170,6 +178,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.10.0]: ../../compare/v0.9.2...v0.10.0
 [0.9.2]: ../../compare/v0.9.1...v0.9.2
 [0.9.1]: ../../compare/v0.9.0...v0.9.1
 [0.9.0]: ../../compare/v0.8.1...v0.9.0

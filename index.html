@@ -267,15 +267,6 @@ body {
 }
 .aviso.ver { opacity: 1; }
 
-/* Modo só figuras (não letrado): textos das palavras somem da tela, mas continuam para leitores de tela */
-.device[data-figuras="1"] .rap .ico + .txt,
-.device[data-figuras="1"] .pr-tile .ico + .txt,
-.device[data-figuras="1"] .car-card .ico + .txt,
-.device[data-figuras="1"] .car-lado .ico + .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.device[data-figuras="1"] .rap .ico,
-.device[data-figuras="1"] .pr-tile .ico { font-size: 2.4em; }
-.device[data-figuras="1"] .car-card .ico { font-size: 4.5em; }
-
 /* ===== Acabamento da versão final ===== */
 .device { font-family: 'Manrope', system-ui, sans-serif; }
 .device[data-perfil="junior"] { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; }
@@ -303,9 +294,6 @@ body {
 .guri-vazio { width: 2.7em; height: 2.7em; object-fit: contain; flex: none; }
 .frase-vazia { display: flex; align-items: center; gap: .5em; }
 .ini-guri { position: absolute; right: 1em; top: .35em; width: 5.4em; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-.device[data-figuras="1"] .rap { --pic: 3.3em; }
-.device[data-figuras="1"] .pr-tile { --pic: 3.9em; }
-.device[data-figuras="1"] .car-card { --pic: 7.5em; }
 @container device (orientation: portrait) { .rap { --pic: 1.7em; } .c-edit .bi { width: 1.6em; height: 1.6em; } }
 
 
@@ -656,7 +644,6 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .b.car-card { flex: 0 1 16.5em; height: min(100%, 16em); gap: .35em; border-radius: 26px; }
 .car-card { --pic: 7em; }
 .car-card .txt { font-size: 1.85em; }
-.device[data-figuras="1"] .car-card { --pic: 9em; }
 @container modo (max-height: 17em) { .car-card { --pic: 5em; } .car-card .txt { font-size: 1.5em; } }
 .device[data-perfil="junior"][data-tema="claro"] { --selecao: #ffe39a; }
 .device[data-tema="claro"] .car-card { box-shadow: 0 6px 0 rgba(16,61,93,.12), 0 16px 30px rgba(16,61,93,.18) !important; }
@@ -695,8 +682,6 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .roda-tecla { flex-direction: column; gap: .08em; line-height: 1.05; font-size: max(12px, calc(var(--d) * .045));
               --pic: calc(var(--d) * .085); }
 .roda-tecla .txt { max-width: 100%; overflow-wrap: anywhere; }
-.device[data-figuras="1"] .roda-tecla .ico + .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.device[data-figuras="1"] .roda-tecla { --pic: calc(var(--d) * .13); }
 .roda-centro { gap: .15em; line-height: 1.1; }
 .roda-centro .bi { width: 1.5em; height: 1.5em; }
 .roda-pag { display: block; font-size: .86em; font-weight: 600; opacity: .85; margin-top: .1em; }
@@ -849,10 +834,6 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
     <button data-dev="tema:escuro">Escuro</button>
     <button data-dev="tema:claro">Claro</button>
   </div>
-  <div class="dev-grupo"><span>Leitura:</span>
-    <button data-dev="figuras:0">Com texto</button>
-    <button data-dev="figuras:1">Só figuras</button>
-  </div>
   <div class="dev-grupo"><span>App abre em:</span>
     <button data-dev="abrirEm:comunicar">A) Direto em Comunicar</button>
     <button data-dev="abrirEm:inicio">B) Início simples</button>
@@ -869,7 +850,7 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
   <div class="dev-grupo"><button data-dev="reiniciar">↺ Reabrir o app</button></div>
 </div>
 
-<div class="device" id="device" data-tam="800x480" data-perfil="senior" data-tema="escuro" data-figuras="0">
+<div class="device" id="device" data-tam="800x480" data-perfil="senior" data-tema="escuro">
   <div id="app" role="main"></div>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 </div>
@@ -1080,7 +1061,7 @@ const PROXIMAS = {
 
 /* ---------------- Estado ---------------- */
 const S = {
-  tela: 'comunicar', hist: [], perfil: 'senior', tema: 'escuro', tam: '800x480', figuras: '0',
+  tela: 'comunicar', hist: [], perfil: 'senior', tema: 'escuro', tam: '800x480',
   abrirEm: 'comunicar', modoPadrao: 'carrossel', modo: 'carrossel',
   frase: [], falada: false, car: 0, rodaPag: 0, rodaN: 8, tecCols: 6, rodaDoInicio: false, cat: null,
   favs: ['Eu quero água', 'Estou com dor', 'Obrigado'],
@@ -1102,7 +1083,6 @@ const slotValido = i => Number.isInteger(i) && i >= 2 && i < RAPIDAS.length; // 
   S.tam = de('tam', ['800x480', '1024x600', '375x667', 'livre']) || S.tam;
   S.perfil = de('perfil', ['senior', 'junior']) || S.perfil;
   S.tema = de('tema', ['escuro', 'claro']) || S.tema;
-  if (p.get('figuras') === '1') { S.figuras = '1'; S.lerDestaque = true; }
   const modo = de('modo', ['carrossel', 'roda', 'prancha']); if (modo) S.modo = S.modoPadrao = modo;
   S.abrirEm = de('abrir', ['comunicar', 'inicio']) || S.abrirEm;
   S.tela = de('tela', TELAS) || (p.get('abertura') === '0' ? S.abrirEm : 'abertura');
@@ -1418,7 +1398,6 @@ function telaAjustes() {
       <section class="secao"><h2>Tela</h2>
         ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 7)}
         ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 8)}
-        ${linha('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar', op('figuras', '0', 'Com texto', S.figuras) + op('figuras', '1', 'Só figuras', S.figuras), 9)}
       </section>
       <section class="secao"><h2>Acesso motor</h2>
         ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 10)}
@@ -1557,7 +1536,6 @@ function telaPerfil() {
     <div class="corpo perfil-grade">
       <section class="secao"><h2>Quem usa</h2>
         ${linhaAjuste('Perfil', 'Sênior para jovens, adultos e idosos. Júnior para crianças.', opcao('perfil', 'senior', 'Sênior', S.perfil) + opcao('perfil', 'junior', 'Júnior', S.perfil), 2)}
-        ${linhaAjuste('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar.', opcao('figuras', '0', 'Com texto', S.figuras) + opcao('figuras', '1', 'Só figuras', S.figuras), 3)}
       </section>
       <section class="secao perfil-resumo"><h2>Resumo</h2>
         <div class="stats">${stat(S.estrelas, S.estrelas === 1 ? 'estrela' : 'estrelas', 'img:estrela')}${stat(S.favs.length, 'frases favoritas', 'img:falar')}${stat(S.palavrasUsadas, 'palavras usadas', 'img:carrossel')}${stat(S.minhas.length, 'palavras criadas', 'img:livro')}</div>
@@ -1666,7 +1644,7 @@ function render(volta = 0) {
     perfil: telaPerfil, sobre: telaSobre, abertura: telaAbertura, rapidas: telaRapidas, rapidaEscolher: telaRapidaEscolher };
   app.innerHTML = (telas[S.tela] || telaGenerica)() + (S.dialogo ? dialogoHtml() : '');
   S.animarUltimo = false;
-  device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema; device.dataset.figuras = S.figuras;
+  device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema;
   device.style.setProperty('--escala', S.escala);
   device.style.setProperty('--caber', '1');
   if ($('.roda', app) && volta < 2) { // quantas palavras cabem na roda, medido na letra escolhida
@@ -1846,7 +1824,6 @@ const ACOES = {
     const [k, v] = par.split(':');
     S[k] = v === 'true' ? true : v === 'false' ? false : /^[\d.]+$/.test(v) ? Number(v) : v;
     if (k === 'modoPadrao') S.modo = v;
-    if (k === 'figuras') { S.figuras = v; S.lerDestaque = v === '1'; }
     render();
   },
   // Teclado de letras
@@ -1901,7 +1878,7 @@ const ACOES = {
   desOuvir() { falarCurto(DESAFIOS[S.des.i].pergunta); },
   desOuvirResp() { falarCurto(textoDe(S.des.frase)); },
   desOutro() { novoDesafio(true); render(); },
-  // Perfil, conta e versão com figuras
+  // Perfil e conta
   sugestaoSalvar() {
     const t = $('#sugestao')?.value.trim() || '';
     S.sugestao = t; S.rascunho = null; aviso(t ? 'Sugestão salva. Obrigado!' : 'Escreva a sugestão primeiro');
@@ -1909,14 +1886,6 @@ const ACOES = {
   sair() {
     S.dialogo = { titulo: 'Sair desta conta?', texto: 'Para usar de novo, será preciso entrar na conta.', nao: 'Ficar', sim: 'Sair da conta',
       acao: () => aviso('No protótipo, a conta continua aberta') };
-    render();
-  },
-  figurasPerguntar() {
-    const liga = S.figuras !== '1';
-    S.dialogo = liga
-      ? { titulo: 'Usar só figuras?', texto: 'As palavras aparecem como figuras, e o nome é falado ao destacar. Dá para desfazer em Perfil.', nao: 'Agora não', sim: 'Usar só figuras', tipo: 'ok' }
-      : { titulo: 'Mostrar o texto de novo?', texto: 'As palavras voltam a aparecer com figura e nome.', nao: 'Agora não', sim: 'Mostrar texto', tipo: 'ok' };
-    S.dialogo.acao = () => { S.figuras = liga ? '1' : '0'; S.lerDestaque = liga; aviso(liga ? 'Só figuras ligado' : 'Texto de volta'); };
     render();
   },
   sobreOuvir() {
@@ -2113,7 +2082,6 @@ $('#dev').addEventListener('click', e => {
   const [k, v] = b.dataset.dev.split(':');
   if (k === 'reiniciar') return reabrir();
   if (k === 'varredura') S.varredura = v === '1';
-  else if (k === 'figuras') { S.figuras = v; S.lerDestaque = v === '1'; }
   else if (k === 'modo') { S.modo = S.modoPadrao = v; S.cat = null; }
   else if (k === 'abrirEm') { S.abrirEm = v; return reabrir(); }
   else S[k] = v;

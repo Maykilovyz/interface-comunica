@@ -30,7 +30,7 @@ Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de a
 - **Letras:** teclado em ordem alfabética para escrever palavras que não estão nas figuras.
 - **Desafio da comunicação:** jogo de aprendizagem sem erro.
 - **Telas do cuidador:**
-  - Ajustes: tema, tamanho da letra, varredura, velocidade e leitura;
+  - Ajustes: tema, tamanho da letra, varredura e velocidade;
   - Perfil e Personalizar palavras;
   - Favoritos e Sobre.
 - **Ajuste automático:** se a letra escolhida ou uma palavra comprida não cabe, a letra da tela diminui só o necessário.
@@ -61,7 +61,7 @@ Primeiro, com o servidor da seção "Como abrir" rodando em http://127.0.0.1:800
 ```sh
 cd tests/bateria
 node fluxos.mjs                                  # 25 fluxos completos
-node sweep.mjs out/sweep.json                    # 2.400 telas (40 estados × perfis, temas, letras e tamanhos)
+node sweep.mjs out/sweep.json                    # 2.160 telas (36 estados × perfis, temas, letras e tamanhos)
 node resumo.mjs out/sweep.json --max=0           # resumo da varredura
 node caber2.mjs                                  # ajuste automático da letra em cada tela
 node cliques.mjs toque 375x667 9371 out/cl.json '' 1.3 senior   # cliques reais em cada botão

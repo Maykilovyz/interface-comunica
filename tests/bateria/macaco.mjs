@@ -48,7 +48,7 @@ for (let i = 0; i < Number(N); i++) {
       const D = await c.ev(`(() => { const r = device.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
       const x = D[0] + rnd() * D[2], y = D[1] + rnd() * D[3]; acao = `clique solto ${Math.round(x)},${Math.round(y)}`; await clicarEm(c, x, y, 3, 60);
     } else if (r < 0.91) {
-      const mud = pega([`S.escala=${pega([1, 1.15, 1.3])}`, `S.perfil='${pega(['senior', 'junior'])}'`, `S.tema='${pega(['escuro', 'claro'])}'`, `S.tam='${pega(['800x480', '1024x600', '375x667', 'livre'])}'`, `S.figuras='${pega(['0', '1'])}'`, `S.modo='${pega(['carrossel', 'roda', 'prancha'])}'`]);
+      const mud = pega([`S.escala=${pega([1, 1.15, 1.3])}`, `S.perfil='${pega(['senior', 'junior'])}'`, `S.tema='${pega(['escuro', 'claro'])}'`, `S.tam='${pega(['800x480', '1024x600', '375x667', 'livre'])}'`, `S.modo='${pega(['carrossel', 'roda', 'prancha'])}'`]);
       acao = 'ajuste ' + mud; await c.ev(`${mud}; render()`);
     } else if (r < 0.93) {
       const vp = pega([[1300, 1000], [667, 375], [360, 740], [1024, 600], [800, 480]]); acao = 'janela ' + vp.join('x'); await viewport(c, ...vp);
