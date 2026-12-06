@@ -180,7 +180,7 @@ body {
 /* Teclado circular */
 .roda-wrap { height: 100%; display: flex; align-items: center; justify-content: center; gap: .7em; }
 .roda {
-  --d: min(calc(100cqw - 7.6em), 100cqh);
+  --d: min(calc(100cqw - .8em - max(6.8em, 82px)), 100cqh); /* espaço da coluna ao lado (.roda-sat) */
   position: relative; flex: none; width: var(--d); height: var(--d); border-radius: 50%;
   background: radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--borda) 22%, transparent) 31%, transparent 70%);
 }
@@ -197,10 +197,11 @@ body {
 .roda-centro {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: calc(var(--d) * .27); height: calc(var(--d) * .27); min-height: 0; border-radius: 50%;
-  flex-direction: column; gap: 0; font-size: max(11px, calc(var(--d) * .042)); padding: .2em;
+  flex-direction: column; gap: 0; font-size: max(12px, calc(var(--d) * .042)); padding: .2em;
 }
 .roda-centro:active { transform: translate(-50%, -50%) scale(.95); }
-.roda-sat { display: flex; flex-direction: column; gap: .6em; width: 6.8em; flex: none; }
+/* Coluna ao lado da roda: no mínimo 82 px, para "Mais palavras" e "Corrigir frase" caberem com ícone e texto de 12 px (celular de 4") */
+.roda-sat { display: flex; flex-direction: column; gap: .6em; width: max(6.8em, 82px); flex: none; }
 .roda-sat .b { font-size: .9em; }
 @container modo (max-aspect-ratio: 1/1) {
   .roda-wrap { flex-direction: column; }
@@ -738,6 +739,13 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
    ajuste automático só via metade. Com "safe", o que não cabe vai todo para baixo, o ajuste enxerga e diminui a letra. */
 .device .roda-wrap { align-items: safe center; }
 .roda > * { --d: 100cqw; }
+/* Centro da roda: 12 px no mínimo. Só numa roda minúscula (celular de 4" com letra grande, onde a tela já não cabe inteira)
+   aceita 11 px, para "Palavras iniciais" não sair do círculo. */
+@container (max-width: 160px) { .device .roda-centro { font-size: 11px; } }
+/* Roda pequena (até ~187 px): o centro cresce até 31% da roda para "Palavras" caber com 12 px, sem encostar nas teclas */
+.device .roda-centro { --tc: clamp(calc(var(--d) * .27), 4.2em, calc(var(--d) * .31)); width: var(--tc); height: var(--tc); }
+/* ...e a figura do centro encolhe só o necessário para ela e as duas linhas caberem no círculo (no Júnior ela passava 4 px) */
+.device .roda-centro .bi { max-width: calc(var(--tc) - 2.75em); max-height: calc(var(--tc) - 2.75em); }
 /* Roda em área estreita: os botões ao lado viram uma linha compacta, com o ícone sobre o texto */
 @container modo (max-aspect-ratio: 1/1) {
   .device .roda-sat { gap: .45em; }
@@ -772,6 +780,9 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device[data-perfil][data-tema="escuro"] { --tinta2: #c2d6e9; }
 
 .device.medindo, .device.medindo * { transition: none !important; }
+/* Imagem que ainda não carregou podia ser espremida pela coluna (a estrela do "Muito bem!" media 21 px em vez de 85):
+   o ajuste automático media a tela errada e, quando a imagem chegava, os botões saíam 2 px da tela. */
+.device img { flex-shrink: 0; }
 /* Títulos: no celular em pé cabem em até 3 linhas; folga em cima e embaixo para acentos e o "ç" não serem cortados */
 .device .cab h1 { padding-block: .12em; }
 @container device (orientation: portrait) {
@@ -787,6 +798,16 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .pr-tile { font-size: max(12px, .93em); }
 .device .cartao h2 { font-size: max(12px, .8em); }
 .device .passo b { font-size: max(12px, .85em); }
+/* Mesmo piso nos textos que ainda chegavam a 11,5 px: selo "✓ falado", prévia das Letras, números do Perfil, linha do Sobre */
+.device .selo-falado, .device .prev-sem, .device .stat span:last-child, .device .cartao .sub { font-size: max(12px, .85em); }
+/* Apagar, Salvar e Limpar: no celular em pé de 360 px ficavam com 11,5 px */
+.device .c-edit .b { font-size: max(12px, .95em); }
+@container device (orientation: portrait) { .device .c-edit .b { font-size: max(12px, .85em); } }
+/* Botões ao lado da roda e do teclado e frases rápidas: com o ajuste automático chegavam a 11,8 px */
+.device .roda-sat .b { font-size: max(12px, .9em); }
+.device .rap { font-size: max(12px, .95em); }
+@container modo (max-aspect-ratio: 1/1) { .device .roda-sat .b { font-size: max(12px, .82em); } }
+@container device (orientation: portrait) { .device .esc-dir .b { font-size: max(12px, .9em); } }
 /* Botões ao lado do teclado de letras: nunca menores que 44 px */
 .device .esc-dir .b { min-height: max(44px, 3.4em); }
 /* Roda: mais espaço entre teclas vizinhas (dedo impreciso não pega a do lado) e entre as teclas e o centro */
@@ -1656,8 +1677,7 @@ function render(volta = 0) {
     const n = colunasTeclado();
     if (n !== S.tecCols) { S.tecCols = n; return render(volta + 1); }
   }
-  ajustarCaber();
-  const barra = $('.c-frase', app); if (barra) barra.scrollTop = barra.scrollHeight;
+  ajustarCaber(); // também deixa a barra da frase no fim
   if (S.dialogo) $('[data-act="dlgNao"]', app).focus();
   else if (S.foco[S.tela]) $(S.foco[S.tela], app)?.focus({ preventScroll: true });
   renderDev();
@@ -1678,21 +1698,30 @@ function parteVisivel(b) {
   }
   return v;
 }
-let exigirAlvo = true; // decidido a cada ajuste em ajustarCaber
+// Botões dispensados da regra dos 44 px neste ajuste: os que nem com a menor letra chegam lá (crescem junto com a letra,
+// como Menu e Voltar num celular muito pequeno). Os demais, como as teclas da roda, continuam obrigados a ter 44 px.
+let alvoDispensado = new Set();
+const botoesNaTela = () => [...($('.dlg', app) || app).querySelectorAll('button')].filter(b => b.getClientRects().length);
+const alvoPequeno = b => { const q = b.getBoundingClientRect(); return q.width < 43.5 || q.height < 43.5; };
+const aparece = r => r.right - r.left > 0 && r.bottom - r.top > 0; // não está todo rolado para fora da vista
 function estoura() {
   const D = device.getBoundingClientRect();
   const raiz = $('.dlg', app) || app;
-  const bts = [...raiz.querySelectorAll('button')].filter(b => b.getClientRects().length);
+  const bts = botoesNaTela();
   const rs = bts.map(parteVisivel);
   for (let i = 0; i < bts.length; i++) {
     const r = rs[i], b = bts[i];
     if (b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 3) return 'texto';
     // Nome centralizado que passa dos dois lados quase não aparece no scrollWidth (que só conta o lado direito).
-    const t = b.querySelector('.txt');
-    if (t) { const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect(); if (tr.width > 1 && (tr.left < br.left - 1 || tr.right > br.right + 1)) return 'texto'; }
-    if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue; // todo rolado para fora da vista
+    // Vale para qualquer texto do botão (ex.: "Palavras iniciais" no centro da roda), não só para o .txt.
+    const br = b.getBoundingClientRect();
+    for (const t of b.querySelectorAll(':scope > span:not(.ico), .txt')) {
+      const tr = t.getBoundingClientRect();
+      if (tr.width > 1 && (tr.left < br.left - 1 || tr.right > br.right + 1)) return 'texto';
+    }
+    if (!aparece(r)) continue; // todo rolado para fora da vista
     // Alvo de toque nunca menor que 44 px (ex.: teclas da roda no celular deitado com letra grande): diminui a letra até caber.
-    if (exigirAlvo) { const b0 = b.getBoundingClientRect(); if (b0.width < 43.5 || b0.height < 43.5) return 'alvo'; }
+    if (!alvoDispensado.has(b) && alvoPequeno(b)) return 'alvo';
     if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
     for (let j = i + 1; j < bts.length; j++) {
       const q = rs[j];
@@ -1706,13 +1735,13 @@ function ajustarCaber(teto = 1) {
   // Sem transições enquanto mede: a tecla da roda "deslizava" até o novo lugar e a medida pegava a posição antiga.
   device.classList.add('medindo');
   try {
-    exigirAlvo = true;
+    alvoDispensado = new Set();
     device.style.setProperty('--caber', String(teto));
     if (!estoura()) return teto;
-    // A regra dos 44 px só vale se der para cumprir com a menor letra. Em celular muito pequeno, botões que crescem
-    // junto com a letra (Menu, Voltar) nunca chegam a 44 px: aí ela é deixada de lado em vez de encolher tudo à toa.
+    // A regra dos 44 px só vale para quem consegue cumpri-la: o que ainda fica menor que 44 px com a menor letra é dispensado.
+    // Antes, um único botão assim (o Menu num celular pequeno) desligava a regra para todos, e as teclas da roda ficavam com 40 px.
     device.style.setProperty('--caber', '0.7');
-    if (estoura()) exigirAlvo = false;
+    alvoDispensado = new Set(botoesNaTela().filter(b => aparece(parteVisivel(b)) && alvoPequeno(b)));
     device.style.setProperty('--caber', String(teto));
     if (!estoura()) return teto;
     let lo = 0.7, hi = teto, ok = 0.7;
@@ -1723,8 +1752,11 @@ function ajustarCaber(teto = 1) {
     }
     device.style.setProperty('--caber', ok.toFixed(3));
     return ok;
-  } finally { void device.offsetWidth; device.classList.remove('medindo'); }
+  } finally { void device.offsetWidth; device.classList.remove('medindo'); fixarBarraNoFim(); }
 }
+// A barra da frase mostra sempre as últimas palavras. As medidas acima mudam a altura do texto e deslocavam a rolagem:
+// depois de um reajuste (fontes ou figuras chegando, janela mudando), a última palavra ficava cortada embaixo.
+function fixarBarraNoFim() { const b = $('.c-frase', app); if (b) b.scrollTop = b.scrollHeight; }
 // A roda usa 8, 6 ou 4 palavras conforme o espaço, para os alvos nunca ficarem minúsculos.
 function palavrasNaRoda() { const roda = $('.roda', app); if (!roda) return S.rodaN; const w = roda.offsetWidth; return w < 200 ? 4 : w < 290 ? 6 : 8; }
 // O teclado de letras usa 6 colunas (5 linhas). Em tela deitada e baixa (celular deitado), se as 5 linhas de teclas de 44 px
@@ -1905,6 +1937,17 @@ let ultimoToque = 0;
 // Firefox: arrastar uma figura cancelaria o toque. Nada no app é arrastável.
 app.addEventListener('dragstart', e => e.preventDefault());
 app.addEventListener('input', e => { if (e.target.id === 'sugestao') S.rascunho = e.target.value; });
+// Figura que termina de carregar depois do desenho pode mudar o tamanho das coisas: confere de novo se tudo cabe
+// (no máximo uma vez por quadro, e só diminui a letra, para a tela não "pular").
+let conferirDepoisDaFigura = 0;
+app.addEventListener('load', e => {
+  if (e.target.tagName !== 'IMG' || conferirDepoisDaFigura) return;
+  conferirDepoisDaFigura = requestAnimationFrame(() => {
+    conferirDepoisDaFigura = 0;
+    if (estoura()) ajustarCaber(Number(device.style.getPropertyValue('--caber')) || 1);
+    else fixarBarraNoFim();
+  });
+}, true);
 
 app.addEventListener('click', e => {
   if (!e.target.closest('button')) return;
