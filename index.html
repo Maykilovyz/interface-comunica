@@ -36,7 +36,7 @@ body {
   position: relative; flex: none;
   width: 800px; height: 480px;
   container: device / size;
-  font-size: calc(15px * var(--escala));
+  font-size: calc(15px * var(--escala) * var(--auto, 1));
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
   color: var(--tinta);
   background: linear-gradient(160deg, var(--bg1), var(--bg2));
@@ -651,6 +651,19 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 @container modo (max-height: 17em) { .car-card { --pic: 5em; } .car-card .txt { font-size: 1.5em; } }
 .device[data-perfil="junior"][data-tema="claro"] { --selecao: #ffe39a; }
 .device[data-tema="claro"] .car-card { box-shadow: 0 6px 0 rgba(16,61,93,.12), 0 16px 30px rgba(16,61,93,.18) !important; }
+
+
+/* ===== Ícones crescem com a tela (--ki vem do tamanho do aparelho) ===== */
+.device .ico img, .device .ico svg:not(.li) { width: calc(var(--pic, 2.3em) * var(--ki, 1)); height: calc(var(--pic, 2.3em) * var(--ki, 1)); }
+.device .ico svg.li { width: calc(var(--pic, 2.3em) * .82 * var(--ki, 1)); height: calc(var(--pic, 2.3em) * .82 * var(--ki, 1)); }
+.device img.bi { width: calc(1.9em * var(--ki, 1)); height: calc(1.9em * var(--ki, 1)); }
+.device .c-falar img.bi { width: calc(2.3em * var(--ki, 1)); height: calc(2.3em * var(--ki, 1)); }
+.device svg.li.bi { width: calc(1.55em * var(--ki, 1)); height: calc(1.55em * var(--ki, 1)); }
+.device .c-falar svg.li.bi { width: calc(1.9em * var(--ki, 1)); height: calc(1.9em * var(--ki, 1)); }
+.device .des-acoes .bi, .device .estrelas .bi { width: calc(1.6em * var(--ki, 1)); height: calc(1.6em * var(--ki, 1)); }
+.device .seta-svg { width: calc(2.3em * var(--ki, 1)); height: calc(2.3em * var(--ki, 1)); }
+.device .guri-vazio { width: calc(2.7em * var(--ki, 1)); height: calc(2.7em * var(--ki, 1)); }
+@container device (orientation: portrait) { .device .c-edit img.bi { width: calc(1.6em * var(--ki, 1)); height: calc(1.6em * var(--ki, 1)); } }
 
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
@@ -1770,6 +1783,25 @@ $('#dev').addEventListener('click', e => {
   else S[k] = v;
   render();
 });
+
+/* ---------------- Tamanho que acompanha a tela ---------------- */
+// A interface cresce aos poucos com a tela (referência: 800×480 deitado, 375×667 em pé).
+// Os ícones crescem um pouco mais rápido que o texto, para ganharem destaque nas telas grandes.
+function aplicarEscalaTela() {
+  const w = device.clientWidth, h = device.clientHeight;
+  if (!w || !h) return;
+  const k = Math.min(2.2, Math.max(0.9, w >= h ? Math.min(w / 800, h / 480) : Math.min(w / 375, h / 667)));
+  const ki = 1 + Math.max(0, k - 1) * 0.6;
+  device.style.setProperty('--auto', k.toFixed(3));
+  device.style.setProperty('--ki', ki.toFixed(3));
+}
+let escalaAnterior = '';
+new ResizeObserver(() => {
+  aplicarEscalaTela();
+  const atual = device.style.getPropertyValue('--auto');
+  if (atual !== escalaAnterior) { escalaAnterior = atual; if ($('.roda', app)) render(); } // a roda recalcula 6 ou 8 palavras
+}).observe(device);
+aplicarEscalaTela();
 
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 render();
