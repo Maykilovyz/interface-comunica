@@ -1,0 +1,13 @@
+# Resultados e perfis temporários da bateria de testes
+tests/bateria/out/*
+!tests/bateria/out/.gitkeep
+tests/bateria/prof-*/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+node_modules/
+.env

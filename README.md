@@ -1,0 +1,82 @@
+# Interface Comunica
+
+Protótipo da nova interface do **Comunica**, um app de Comunicação Alternativa e Aumentativa (CAA) para pessoas com paralisia cerebral e outras deficiências motoras.
+
+O protótipo é uma página só (`index.html`) com as figuras em `img/`. Não tem dependências nem etapa de build.
+
+## Para quem é
+
+- **Toque impreciso:** telas de 7" (800×480), tablets e celulares.
+- **Outras formas de entrada:** joystick, acionador com varredura e teclado.
+- **Dois perfis:**
+  - **Sênior:** jovens, adultos e idosos.
+  - **Júnior:** crianças, com cores e figuras próprias.
+
+## Como abrir
+
+Opção 1: abrir o `index.html` direto no navegador.
+
+Opção 2, recomendada: usar um servidor local.
+
+```sh
+python3 -m http.server 8000
+```
+
+Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de abertura.
+
+## O que tem no protótipo
+
+- **Comunicar:** três modos para montar a frase (carrossel, teclado circular "roda" e prancha), barra da frase, FALAR e frases rápidas.
+- **Letras:** teclado em ordem alfabética para escrever palavras que não estão nas figuras.
+- **Desafio da comunicação:** jogo de aprendizagem sem erro.
+- **Telas do cuidador:**
+  - Ajustes: tema, tamanho da letra, varredura, velocidade e leitura;
+  - Perfil e Personalizar palavras;
+  - Favoritos e Sobre.
+- **Ajuste automático:** se a letra escolhida ou uma palavra comprida não cabe, a letra da tela diminui só o necessário.
+
+## Regras de acessibilidade
+
+- Alvos de toque com **44 px ou mais**.
+- Texto com **12 px ou mais**.
+- Contraste mínimo de **4,5:1**.
+- A tela de 800×480 e os celulares precisam continuar funcionando.
+- Nenhuma dependência pesada.
+
+## Testes
+
+A bateria fica em `tests/bateria/`. Ela usa o Chrome sem janela (headless), controlado pelo protocolo CDP, e o Node 22 ou mais novo. Não precisa instalar pacotes.
+
+Primeiro, com o servidor da seção "Como abrir" rodando em http://127.0.0.1:8000/:
+
+```sh
+cd tests/bateria
+node fluxos.mjs                                  # 25 fluxos completos
+node sweep.mjs out/sweep.json                    # 2.400 telas (40 estados × perfis, temas, letras e tamanhos)
+node resumo.mjs out/sweep.json --max=0           # resumo da varredura
+node caber2.mjs                                  # ajuste automático da letra em cada tela
+node cliques.mjs toque 375x667 9371 out/cl.json '' 1.3 senior   # cliques reais em cada botão
+node macaco.mjs 1500 321                         # 1.500 ações aleatórias
+```
+
+Para testar outro endereço, use a variável `BASE` (ex.: `BASE=http://127.0.0.1:4173/prototipo/`). Os resultados ficam em `tests/bateria/out/`.
+
+O resultado da última bateria está em [`docs/relatorio-bateria-de-testes.html`](docs/relatorio-bateria-de-testes.html).
+
+## Versões
+
+- **Números de versão:** segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Enquanto for protótipo, as versões ficam em `0.x.y`:
+  - `0.x.0`: telas ou funções novas;
+  - `0.x.y`: correções.
+- **Mensagens de commit:** seguem os [Commits Convencionais](https://www.conventionalcommits.org/pt-br/), com os tipos `feat`, `fix`, `style`, `refactor`, `test`, `docs` e `chore`.
+- **Histórico:** cada versão tem uma tag `vX.Y.Z` e está descrita no [CHANGELOG](CHANGELOG.md).
+
+## Origem
+
+O protótipo foi feito a partir do app [JOGO-COMUNICA](https://github.com/claradeaquinno/JOGO-COMUNICA), de claradeaquinno. As figuras em `img/` e a identidade visual vêm do app original.
+
+## Decisões em aberto
+
+- Abrir direto em Comunicar ou numa tela Início simples.
+- Frases rápidas padrão.
+- Proteção das telas do cuidador.
