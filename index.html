@@ -705,6 +705,49 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .roda-tecla:active { transform: translate(-50%, -50%) rotate(var(--a)) translate(calc(var(--d) * var(--r))) rotate(calc(var(--a) * -1)); scale: .95; }
 .device .roda-centro:active { transform: translate(-50%, -50%); scale: .95; }
 
+
+/* ===== Robustez de layout: nada cortado, escondido ou sobreposto em qualquer tela, letra ou palavra =====
+   --caber é calculado no JS (ajustarCaber): se algo não couber, a letra diminui só o necessário. */
+.device { font-size: calc(15px * var(--escala) * var(--auto, 1) * var(--caber, 1)); }
+/* FALAR mora numa linha de altura fixa: o mínimo de 4,3em (com a letra 1,2×) estourava a linha e colava no "Apagar" */
+.device .c-falar { min-height: 0; }
+/* Carrossel: setas e cartões encolhem com a área de palavras em vez de vazar para os lados */
+.device .car-seta { width: min(4.4em, 16cqw); min-width: 44px; }
+.device .car-card, .device .car-lado { min-width: 0; }
+/* Roda: com 4 palavras quando o espaço é muito pequeno, as teclas continuam grandes */
+.roda[data-n="4"] { --w: .38; --h: .27; --r: .32; }
+/* Roda em área estreita: os botões ao lado viram uma linha compacta, com o ícone sobre o texto */
+@container modo (max-aspect-ratio: 1/1) {
+  .device .roda-sat { gap: .45em; }
+  .device .roda-sat .b { flex: 1 1 0; min-width: 0; min-height: 3.4em; flex-direction: column; gap: .12em; font-size: .82em; padding: .25em .2em; }
+}
+/* Prancha: a linha acompanha o conteúdo (figuras crescem nas telas grandes); a grade já rola */
+.device .pr { grid-auto-rows: minmax(4.6em, auto); }
+/* Teclado de letras: as 5 linhas sempre cabem (mínimo de 44 px por tecla) */
+.device .tec { min-height: 0; }
+.device .tec-linha { min-height: 44px; }
+/* Celular em pé: linhas fixas mais baixas e barra da frase com limite (rola por dentro), sobrando espaço para as palavras */
+@container device (orientation: portrait) {
+  .device .com { grid-template-rows: 4em auto auto minmax(0, 1fr) 3.6em; }
+  .device .c-frase { min-height: 3.6em; max-height: 22cqh; }
+  .device .c-rapidas { grid-template-rows: repeat(2, 3.6em); }
+  .device .c-rapidas .b, .device .c-edit .b, .device .c-menu, .device .c-falar { min-height: 0; }
+  .device .esc { display: flex; flex-direction: column; }
+  .device .esc-esq { flex: 1; min-height: 0; }
+  .device .tec { flex: 1; }
+  .device .tec-linha { flex: 1; }
+  .device .esc-dir { flex: none; flex-wrap: nowrap; }
+  .device .esc-dir .b { flex: 1 1 0; min-width: 0; min-height: 3.4em; flex-direction: column; gap: .12em; justify-content: center; text-align: center; padding: .25em .3em; font-size: .9em; }
+}
+/* Letra mínima de 12 px nos textos de apoio, mesmo quando a interface encolhe para caber */
+.device .b small, .device .ajuste small, .device .roda-pag, .device .car-pos, .device .sobretitulo,
+.device .secao h2, .device .mn h2, .device .rap-cat .pr-tile small, .device .slot small { font-size: max(12px, .8em); }
+/* Contraste (WCAG 4,5:1): textos de apoio dentro dos botões usam a cor do próprio botão;
+   no amarelo do Júnior e no azul do Sênior (selecionado/principal) ficam sem transparência */
+.device .b small, .device .roda-pag, .device .rap-cat .pr-tile small, .device .slot small { color: inherit; opacity: .86; }
+.device .b[aria-pressed="true"] small, .device .b.principal small, .device .ini-com small { opacity: 1; }
+.device[data-perfil][data-tema="escuro"] { --tinta2: #c2d6e9; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -1120,7 +1163,7 @@ function modoRoda() {
   const total = Math.ceil(lista.length / n);
   const pag = ((S.rodaPag % total) + total) % total;
   const palavras = lista.slice(pag * n, pag * n + n);
-  const nGeo = n <= 6 ? 6 : 8;
+  const nGeo = n <= 4 ? 4 : n <= 6 ? 6 : 8;
   const noInicio = pag === 0 && (S.rodaDoInicio || S.falada || !S.frase.length);
   return `<div class="roda-wrap">
     <div class="roda" data-n="${nGeo}" style="--n:${palavras.length}">
@@ -1268,13 +1311,13 @@ function telaAjustes() {
       <section class="secao"><h2>Tela</h2>
         ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 7)}
         ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 8)}
-        ${linha('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar', op('figuras', '0', 'Com texto', S.figuras) + op('figuras', '1', 'Só figuras', S.figuras), 8)}
+        ${linha('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar', op('figuras', '0', 'Com texto', S.figuras) + op('figuras', '1', 'Só figuras', S.figuras), 9)}
       </section>
       <section class="secao"><h2>Acesso motor</h2>
-        ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 9)}
-        ${linha('Varredura', 'O destaque passa pelos blocos; o acionador escolhe', op('varredura', 'false', 'Desligada', S.varredura) + op('varredura', 'true', 'Por blocos', S.varredura), 10)}
-        ${linha('Velocidade da varredura', 'Tempo em cada bloco ou botão', op('velocidade', '1000', '1 s', S.velocidade) + op('velocidade', '1500', '1,5 s', S.velocidade) + op('velocidade', '2000', '2 s', S.velocidade) + op('velocidade', '3000', '3 s', S.velocidade), 11)}
-        ${linha('Ler o destaque em voz baixa', 'Diz o nome do bloco ou botão destacado pela varredura ou pelo joystick', sn('lerDestaque'), 12)}
+        ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 10)}
+        ${linha('Varredura', 'O destaque passa pelos blocos; o acionador escolhe', op('varredura', 'false', 'Desligada', S.varredura) + op('varredura', 'true', 'Por blocos', S.varredura), 11)}
+        ${linha('Velocidade da varredura', 'Tempo em cada bloco ou botão', op('velocidade', '1000', '1 s', S.velocidade) + op('velocidade', '1500', '1,5 s', S.velocidade) + op('velocidade', '2000', '2 s', S.velocidade) + op('velocidade', '3000', '3 s', S.velocidade), 12)}
+        ${linha('Ler o destaque em voz baixa', 'Diz o nome do bloco ou botão destacado pela varredura ou pelo joystick', sn('lerDestaque'), 13)}
       </section>
     </div></div>`;
 }
@@ -1331,7 +1374,7 @@ function telaPzLista() {
   const lista = S.minhas.length
     ? S.minhas.map((m, i) => {
         const cat = CATEGORIAS.find(c => c.id === m.cat)?.label || 'Sem categoria';
-        return `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(m.label)}">${btn('ouvirPalavra', m.label, `${pic(m.label) ? `<span class="ico" aria-hidden="true">${pic(m.label)}</span>` : ''}<span>${esc(m.label)} <small>· ${cat}</small></span>`, 'fav-falar', `aria-label="Ouvir ${esc(m.label)}, em ${cat}"`)}${btn('pzRemover', i, 'Remover', 'fav-rem', `aria-label="Remover a palavra ${esc(m.label)}"`)}</div>`;
+        return `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(m.label)}">${btn('ouvirPalavra', m.label, `${pic(m.label) ? `<span class="ico" aria-hidden="true">${pic(m.label)}</span>` : ''}<span>${esc(m.label)} <small>· ${cat}</small></span>`, 'fav-falar', `aria-label="Ouvir ${esc(m.label)} · ${cat}"`)}${btn('pzRemover', i, 'Remover', 'fav-rem', `aria-label="Remover a palavra ${esc(m.label)}"`)}</div>`;
       }).join('')
     : `<div class="aviso-tela">Nenhuma palavra criada ainda. Volte e escreva uma palavra com o teclado.</div>`;
   return `<div class="tela">${cabecalho('Minhas palavras')}<div class="corpo">${lista}</div></div>`;
@@ -1474,11 +1517,11 @@ let aberturaTimer;
 function telaAbertura() {
   clearTimeout(aberturaTimer);
   aberturaTimer = setTimeout(() => { if (S.tela === 'abertura') ACOES.entrar(); }, ABERTURA_MS);
-  return `<div class="abertura" role="status">
+  return `<div class="abertura" role="status"><h1 class="sr">Comunica</h1>
     ${btn('entrar', null, `<span class="ab-centro">${LOGO_ANIMADO}
       <span class="ab-carga" aria-hidden="true"><span></span></span>
       <span class="ab-txt">Comunicação simples, clara e no seu ritmo</span>
-      <span class="ab-dica">Toque para entrar</span></span>`, 'ab-entrar', 'data-scan="1" data-nome="Entrar" aria-label="Carregando o Comunica. Toque para entrar agora."')}
+      <span class="ab-dica">Toque para entrar</span></span>`, 'ab-entrar', 'data-scan="1" data-nome="Entrar" aria-label="Comunica: comunicação simples, clara e no seu ritmo. Toque para entrar."')}
   </div>`;
 }
 
@@ -1501,7 +1544,7 @@ function chaveFoco(el) {
   if (el.classList.contains('c-falar')) return '.c-falar'; // Falar e Parar são o mesmo botão
   return `[data-act="${el.dataset.act}"]` + (el.dataset.arg != null ? `[data-arg="${CSS.escape(el.dataset.arg)}"]` : '');
 }
-function render() {
+function render(volta = 0) {
   if (app.contains(document.activeElement) && !S.dialogo) S.foco[S.tela] = chaveFoco(document.activeElement);
   const telas = { comunicar: telaComunicar, inicio: telaInicio, menu: telaMenu, ajustes: telaAjustes, favoritos: telaFavoritos,
     personalizar: telaPersonalizar, pzCategoria: telaPzCategoria, pzLista: telaPzLista, letras: telaLetras, desafio: telaDesafio,
@@ -1510,18 +1553,60 @@ function render() {
   S.animarUltimo = false;
   device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema; device.dataset.figuras = S.figuras;
   device.style.setProperty('--escala', S.escala);
-  const barra = $('.c-frase', app); if (barra) barra.scrollTop = barra.scrollHeight;
-  // A roda usa 6 palavras maiores quando o espaço é pequeno, para os alvos não ficarem minúsculos.
-  const roda = $('.roda', app);
-  if (roda) {
-    const n = roda.offsetWidth < 290 ? 6 : 8;
-    if (n !== S.rodaN) { S.rodaN = n; return render(); }
+  device.style.setProperty('--caber', '1');
+  if ($('.roda', app) && volta < 2) { // quantas palavras cabem na roda, medido na letra escolhida
+    const n = palavrasNaRoda();
+    if (n !== S.rodaN) { S.rodaN = n; return render(volta + 1); }
   }
+  ajustarCaber();
+  const barra = $('.c-frase', app); if (barra) barra.scrollTop = barra.scrollHeight;
   if (S.dialogo) $('[data-act="dlgNao"]', app).focus();
   else if (S.foco[S.tela]) $(S.foco[S.tela], app)?.focus({ preventScroll: true });
   renderDev();
   reiniciarVarredura();
 }
+/* ---------------- Caber na tela ----------------
+   Se a letra escolhida ou uma palavra comprida não couber, a interface diminui a letra só o necessário:
+   nada fica cortado, escondido ou com um botão por cima do outro. */
+const AREAS_FIXAS = '.c-modo, .c-rapidas, .c-edit, .tec, .esc, .esc-dir, .des, .des-opcoes, .roda-sat, .ini-corpo';
+function rola(el) { for (let e = el?.parentElement; e && e !== app; e = e.parentElement) if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) return true; return false; }
+function estoura() {
+  const D = device.getBoundingClientRect();
+  const raiz = $('.dlg', app) || app;
+  const bts = [...raiz.querySelectorAll('button')].filter(b => b.getClientRects().length);
+  const rs = bts.map(b => b.getBoundingClientRect());
+  for (let i = 0; i < bts.length; i++) {
+    const r = rs[i], b = bts[i];
+    if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
+    if (b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 3) return 'texto';
+    for (let j = i + 1; j < bts.length; j++) {
+      const q = rs[j];
+      if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) return 'sobrepostos';
+    }
+  }
+  for (const el of raiz.querySelectorAll(AREAS_FIXAS)) if (el.scrollHeight > el.clientHeight + 3 || el.scrollWidth > el.clientWidth + 3) return 'area';
+  return '';
+}
+function ajustarCaber() {
+  device.style.setProperty('--caber', '1');
+  if (!estoura()) return 1;
+  let lo = 0.7, hi = 1, ok = 0.7;
+  for (let i = 0; i < 6; i++) { // busca binária: a maior letra que cabe
+    const m = (lo + hi) / 2;
+    device.style.setProperty('--caber', m.toFixed(3));
+    if (estoura()) hi = m; else { ok = m; lo = m; }
+  }
+  device.style.setProperty('--caber', ok.toFixed(3));
+  return ok;
+}
+// A roda usa 8, 6 ou 4 palavras conforme o espaço, para os alvos nunca ficarem minúsculos.
+function palavrasNaRoda() { const roda = $('.roda', app); if (!roda) return S.rodaN; const w = roda.offsetWidth; return w < 200 ? 4 : w < 290 ? 6 : 8; }
+function reajustar() { // depois de mudar o tamanho do aparelho ou carregar as fontes
+  device.style.setProperty('--caber', '1');
+  if ($('.roda', app) && palavrasNaRoda() !== S.rodaN) return render();
+  ajustarCaber();
+}
+
 function go(tela) { S.hist.push(S.tela); S.tela = tela; render(); }
 function voltar() {
   if (S.dialogo) { S.dialogo = null; render(); return; }
@@ -1858,9 +1943,12 @@ function aplicarEscalaTela() {
 let escalaAnterior = '';
 new ResizeObserver(() => {
   aplicarEscalaTela();
-  const atual = device.style.getPropertyValue('--auto');
-  if (atual !== escalaAnterior) { escalaAnterior = atual; if ($('.roda', app)) render(); } // a roda recalcula 6 ou 8 palavras
+  const atual = device.style.getPropertyValue('--auto') + '|' + device.clientWidth + 'x' + device.clientHeight;
+  if (atual !== escalaAnterior) { escalaAnterior = atual; reajustar(); } // recalcula o que cabe e quantas palavras a roda mostra
 }).observe(device);
+// As fontes da web chegam depois do primeiro desenho e mudam a largura dos textos.
+document.fonts?.addEventListener?.('loadingdone', reajustar);
+document.fonts?.ready?.then(reajustar);
 aplicarEscalaTela();
 
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
