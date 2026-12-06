@@ -517,6 +517,52 @@ body {
   .cab h1 { white-space: normal; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
 
+
+/* ===== Botões sem contorno, em cor sólida ===== */
+/* O botão se separa do fundo pela cor e pela sombra 3D. Foco e varredura continuam com anel (outline). */
+.device[data-tema="escuro"] { --btn: #2a5a86; --btn-rec: #1d3f5e; --btn-tinta: #eef6ff; --btn-sub: #c9dcef; --frase: #0b2236;
+  --b-sim: #1f7a4d; --b-nao: #b3261e; --b-alerta: #f08c3c; --b-alerta-tinta: #1d1300; --b-limpar: #7a2e36; --b-limpar-tinta: #ffd9d4; --painel: rgba(8, 26, 42, .55); }
+.device[data-tema="claro"]  { --btn: #ffffff; --btn-rec: #e3eef8; --btn-tinta: #103d5d; --btn-sub: #4d6d88; --frase: #ffffff;
+  --b-sim: #1e7b45; --b-nao: #b3261e; --b-alerta: #f08c3c; --b-alerta-tinta: #1d1300; --b-limpar: #fde2df; --b-limpar-tinta: #8f1d14; --painel: rgba(255, 255, 255, .5); }
+.device[data-perfil="senior"][data-tema="escuro"] { --selecao: #e4f0fc; --selecao-tinta: #103d5d; }
+.device[data-perfil="senior"][data-tema="claro"]  { --selecao: #103d5d; --selecao-tinta: #ffffff; }
+
+.device .b, .device .chip, .device .c-frase, .device .c-modo, .device .esc-visor, .device .des-frase, .device .dlg,
+.device .des-cartao, .device .slot-fixo, .device .esc-prev, .device .ajuste, .device .cartao, .device .stat, .device .aviso-tela { border: 0 !important; }
+.device .b { background: var(--btn); color: var(--btn-tinta); }
+.device .b small { color: var(--btn-sub); }
+.device .chip { background: var(--btn); color: var(--btn-tinta); }
+.device .c-frase, .device .esc-visor, .device .des-frase { background: var(--frase); }
+.device[data-tema="claro"] .c-frase, .device[data-tema="claro"] .esc-visor, .device[data-tema="claro"] .des-frase { box-shadow: inset 0 2px 6px rgba(16,61,93,.12); }
+.device[data-tema="claro"] .chip { background: #e3eef8; }
+.device .c-modo { background: var(--painel); }
+
+/* Tons das frases rápidas */
+.device .b.tom-sim    { background: var(--b-sim); color: #fff; }
+.device .b.tom-nao    { background: var(--b-nao); color: #fff; }
+.device .b.tom-alerta { background: var(--b-alerta); color: var(--b-alerta-tinta); }
+.device .b.tom-sim .ico, .device .b.tom-nao .ico, .device .b.tom-alerta .ico { background: #fff; border-radius: .7em; padding: .22em; }
+
+/* Ação principal e opção marcada */
+.device .b.principal, .device .b[aria-pressed="true"], .device .c-falar:not([aria-disabled="true"]):not(.parar), .device .ini-com,
+.device .c-frase.exibindo { background: var(--acento); color: var(--acento-tinta); }
+.device .b.principal small, .device .b[aria-pressed="true"] small, .device .ini-com small { color: inherit; }
+.device .b.principal[aria-disabled="true"], .device .c-falar[aria-disabled="true"] { background: var(--btn); color: var(--btn-tinta); }
+.device .c-falar.parar { background: var(--b-nao); color: #fff; box-shadow: 0 5px 0 #7d1a14; }
+
+/* Palavra em destaque, voltar às categorias, limpar e remover */
+.device .car-card { background: var(--selecao); color: var(--selecao-tinta, var(--btn-tinta)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--selecao) 30%, transparent), 0 14px 30px rgba(0,0,0,.25); }
+.device .car-card .car-pos { opacity: 1; color: inherit; }
+.device[data-tema="escuro"] .car-card .ico { background: transparent; }
+.device[data-perfil="senior"][data-tema="claro"] .car-card .ico { background: #ffffff; border-radius: .7em; padding: .22em; }
+.device .esc-prev, .device .ajuste, .device .cartao, .device .stat, .device .aviso-tela { background: var(--painel); }
+.device[data-tema="claro"] .esc-prev, .device[data-tema="claro"] .ajuste, .device[data-tema="claro"] .cartao, .device[data-tema="claro"] .stat { background: rgba(255,255,255,.75); }
+.device .b.pr-voltar { background: var(--btn-rec); }
+.device .b.limpar, .device .b.fav-rem { background: var(--b-limpar); color: var(--b-limpar-tinta); }
+.device .b.perigo-cheio { background: var(--perigo); color: var(--perigo-tinta); }
+.device .slot-fixo { background: var(--btn-rec); }
+.device[data-perfil="junior"] .roda-centro { background: #ffffff; color: #103d5d; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
