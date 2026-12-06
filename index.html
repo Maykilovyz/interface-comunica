@@ -665,6 +665,20 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .guri-vazio { width: calc(2.7em * var(--ki, 1)); height: calc(2.7em * var(--ki, 1)); }
 @container device (orientation: portrait) { .device .c-edit img.bi { width: calc(1.6em * var(--ki, 1)); height: calc(1.6em * var(--ki, 1)); } }
 
+
+/* ===== Paleta única em todas as telas (a do Menu) =====
+   Todos os botões no mesmo azul (branco no tema claro); só a ação principal e o item marcado usam a cor de destaque
+   (amarelo no Júnior, azul no Sênior). Sim, Não, Ajuda e Dor se distinguem pela figura e pelo nome, não pela cor. */
+.device .b.tom-sim, .device .b.tom-nao, .device .b.tom-alerta,
+.device .b.limpar, .device .b.fav-rem { background: var(--btn); color: var(--btn-tinta); --ico-recorte: var(--btn); }
+.device .b.limpar svg.li { color: var(--btn-tinta); }
+.device .b.perigo-cheio { background: var(--acento); color: var(--acento-tinta); box-shadow: 0 5px 0 var(--acento-sombra), 0 12px 24px rgba(0,0,0,.18); }
+.device .c-falar.parar { background: var(--acento); color: var(--acento-tinta); box-shadow: 0 5px 0 var(--acento-sombra); }
+.device .dica-certa { outline-color: var(--foco); }
+/* Desligado: o botão continua sólido na mesma cor; só o conteúdo fica apagado (sem ver o fundo através) */
+.device .b[aria-disabled="true"] { opacity: 1; box-shadow: none; }
+.device .b[aria-disabled="true"] > * { opacity: .4; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
