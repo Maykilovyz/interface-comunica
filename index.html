@@ -625,6 +625,33 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .b.limpar svg.li { color: var(--b-limpar-tinta); }
 .device[data-perfil="senior"] .estrelas svg.li { color: #f7c94d; }
 
+
+/* ===== Figuras sem placa, integradas ao botão ===== */
+/* Sem o quadrado branco: a figura ganha um contorno branco fino (como adesivo, igual ao logo) e uma sombra leve,
+   para continuar legível no fundo escuro e nos botões coloridos. */
+.device .ico { background: transparent !important; padding: 0 !important; border-radius: 0 !important; }
+.device .ico > svg:not(.li), .device .ico > img {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff) drop-shadow(0 .12em .18em rgba(0,0,0,.28)); }
+.device[data-tema="claro"] .ico > svg:not(.li), .device[data-tema="claro"] .ico > img { filter: drop-shadow(0 .1em .14em rgba(16,61,93,.18)); }
+.device[data-tema="claro"] .b.tom-sim .ico > *, .device[data-tema="claro"] .b.tom-nao .ico > *, .device[data-tema="claro"] .b.tom-alerta .ico > *,
+.device[data-tema="claro"] .b[aria-pressed="true"] .ico > *, .device[data-perfil="senior"][data-tema="claro"] .car-card .ico > * {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff) drop-shadow(0 .12em .18em rgba(0,0,0,.22)); }
+.device .chip { gap: .35em; padding-left: .45em; }
+.device .chip .ico { --pic: 1.5em; }
+.rap { --pic: 2.7em; }
+
+/* ===== Carrossel: cartão maior e setas grandes ===== */
+.car-linha { gap: .9em; }
+.device .b.car-seta { width: 4.8em; height: min(62%, 9.5em); min-height: 4.3em; align-self: center; padding: 0; }
+.seta-svg { width: 2.3em; height: 2.3em; display: block; }
+.device .b.car-card { flex: 0 1 16.5em; height: min(100%, 16em); gap: .35em; border-radius: 26px; }
+.car-card { --pic: 7em; }
+.car-card .txt { font-size: 1.85em; }
+.device[data-figuras="1"] .car-card { --pic: 9em; }
+@container modo (max-height: 17em) { .car-card { --pic: 5em; } .car-card .txt { font-size: 1.5em; } }
+.device[data-perfil="junior"][data-tema="claro"] { --selecao: #ffe39a; }
+.device[data-tema="claro"] .car-card { box-shadow: 0 6px 0 rgba(16,61,93,.12), 0 16px 30px rgba(16,61,93,.18) !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -1010,11 +1037,11 @@ function modoCarrossel() {
   return `<div class="car">
     <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
     <div class="car-linha">
-      ${btn('carAnt', null, '<span aria-hidden="true">‹</span>', 'car-seta', 'aria-label="Palavra anterior"')}
+      ${btn('carAnt', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Palavra anterior"')}
       ${lado(ant, 'carAnt')}
       ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
       ${lado(prox, 'carProx')}
-      ${btn('carProx', null, '<span aria-hidden="true">›</span>', 'car-seta', 'aria-label="Próxima palavra"')}
+      ${btn('carProx', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Próxima palavra"')}
     </div>
   </div>`;
 }
