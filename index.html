@@ -1089,15 +1089,16 @@ function modoCarrossel() {
   const n = lista.length;
   const i = ((S.car % n) + n) % n;
   const ant = lista[(i - 1 + n) % n], atual = lista[i], prox = lista[(i + 1) % n];
-  const lado = (w, dir) => btn(dir, null, icoTxt(w, w), 'car-lado', `aria-label="${dir === 'carAnt' ? 'Mostrar' : 'Mostrar'} ${esc(w)}" tabindex="-1"`);
+  // Tocar em qualquer palavra visível já a coloca na frase; só as setas giram o carrossel.
+  const lado = (w) => btn('add', w, icoTxt(w, w), 'car-lado', `aria-label="Escolher ${esc(w)}" data-nome="${esc(w)}" tabindex="-1"`);
   const novaFrase = !S.frase.length || S.falada;
   return `<div class="car">
     <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
     <div class="car-linha">
       ${btn('carAnt', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Palavra anterior"')}
-      ${lado(ant, 'carAnt')}
+      ${lado(ant)}
       ${btn('add', atual, `${icoTxt(atual, atual)}<span class="car-pos">${i + 1} de ${n}</span>`, 'car-card', `aria-label="Escolher ${esc(atual)}" data-nome="${esc(atual)}"`)}
-      ${lado(prox, 'carProx')}
+      ${lado(prox)}
       ${btn('carProx', null, '<svg class="seta-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'car-seta', 'aria-label="Próxima palavra"')}
     </div>
   </div>`;
