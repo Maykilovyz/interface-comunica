@@ -442,7 +442,7 @@ body {
 .des-frase { flex: none; min-height: 3.6em; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding: .3em .6em;
              background: var(--sup2); border: 2px solid var(--borda); border-radius: 18px; }
 .des-acoes { display: flex; gap: .6em; }
-.des-acoes .b { flex: 1; min-height: 3.8em; padding: .2em .4em; }
+.des-acoes .b { flex: 1; min-width: 0; min-height: 3.8em; padding: .2em .4em; }
 .des-acoes .bi { width: 1.6em; height: 1.6em; }
 .des-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .6em; min-height: 0; }
 .des-opcoes .pr-tile { --pic: 2.8em; min-height: 0; }
@@ -495,7 +495,7 @@ body {
   .esc-prev { display: none; }
   .esc-dir { flex-direction: row; flex-wrap: wrap; }
   .esc-dir .b { flex: 1 1 9em; }
-  .des { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
+  .des { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; overflow: auto; } /* minmax(0,…): a coluna não passa da tela (antes rolava 3 px para o lado) */
   .des-cartao { flex: none; }
   .des-opcoes { grid-auto-rows: 5.6em; }
   /* Empilhadas, cada parte ocupa a altura do próprio conteúdo: antes a grade espremia a de cima e Ouvir/Apagar/Outro
@@ -1678,6 +1678,7 @@ function parteVisivel(b) {
   }
   return v;
 }
+let exigirAlvo = true; // decidido a cada ajuste em ajustarCaber
 function estoura() {
   const D = device.getBoundingClientRect();
   const raiz = $('.dlg', app) || app;
@@ -1690,6 +1691,8 @@ function estoura() {
     const t = b.querySelector('.txt');
     if (t) { const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect(); if (tr.width > 1 && (tr.left < br.left - 1 || tr.right > br.right + 1)) return 'texto'; }
     if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue; // todo rolado para fora da vista
+    // Alvo de toque nunca menor que 44 px (ex.: teclas da roda no celular deitado com letra grande): diminui a letra até caber.
+    if (exigirAlvo) { const b0 = b.getBoundingClientRect(); if (b0.width < 43.5 || b0.height < 43.5) return 'alvo'; }
     if ((r.left < D.left - 1 || r.right > D.right + 1 || r.top < D.top - 1 || r.bottom > D.bottom + 1) && !rola(b)) return 'fora';
     for (let j = i + 1; j < bts.length; j++) {
       const q = rs[j];
@@ -1703,6 +1706,13 @@ function ajustarCaber(teto = 1) {
   // Sem transições enquanto mede: a tecla da roda "deslizava" até o novo lugar e a medida pegava a posição antiga.
   device.classList.add('medindo');
   try {
+    exigirAlvo = true;
+    device.style.setProperty('--caber', String(teto));
+    if (!estoura()) return teto;
+    // A regra dos 44 px só vale se der para cumprir com a menor letra. Em celular muito pequeno, botões que crescem
+    // junto com a letra (Menu, Voltar) nunca chegam a 44 px: aí ela é deixada de lado em vez de encolher tudo à toa.
+    device.style.setProperty('--caber', '0.7');
+    if (estoura()) exigirAlvo = false;
     device.style.setProperty('--caber', String(teto));
     if (!estoura()) return teto;
     let lo = 0.7, hi = teto, ok = 0.7;
@@ -1717,15 +1727,18 @@ function ajustarCaber(teto = 1) {
 }
 // A roda usa 8, 6 ou 4 palavras conforme o espaço, para os alvos nunca ficarem minúsculos.
 function palavrasNaRoda() { const roda = $('.roda', app); if (!roda) return S.rodaN; const w = roda.offsetWidth; return w < 200 ? 4 : w < 290 ? 6 : 8; }
-// O teclado de letras usa 6 colunas (5 linhas). Em tela deitada e baixa (celular deitado), as 5 linhas de teclas de 44 px
-// não cabem nem com a menor letra: passa para 8 colunas (4 linhas), se a largura der para teclas de 44 px.
+// O teclado de letras usa 6 colunas (5 linhas). Em tela deitada e baixa (celular deitado), se as 5 linhas de teclas de 44 px
+// não cabem na letra escolhida, passa para 8 colunas (4 linhas), desde que a largura dê para teclas de 44 px.
+// Assim a tela não precisa encolher a letra só por causa do teclado (com 6 colunas os botões caíam para 10 px).
 function colunasTeclado() {
   const tec = $('.tec', app); if (!tec) return S.tecCols;
   const antes = device.style.getPropertyValue('--caber');
   device.classList.add('medindo');
-  device.style.setProperty('--caber', '0.7');
+  device.style.setProperty('--caber', '1'); // altura: na letra escolhida (se as 5 linhas cabem, nada precisa encolher)
   const gap = parseFloat(getComputedStyle(tec).rowGap) || 0;
-  const cabem5 = tec.clientHeight >= 5 * 44 + 4 * gap - 1, cabem8 = tec.clientWidth >= 8 * 44 + 7 * gap;
+  const cabem5 = tec.clientHeight >= 5 * 44 + 4 * gap - 1;
+  device.style.setProperty('--caber', '0.7'); // largura: na menor letra (a coluna da direita estreita e o teclado ganha espaço)
+  const cabem8 = tec.clientWidth >= 8 * 44 + 7 * (parseFloat(getComputedStyle(tec).rowGap) || 0);
   device.style.setProperty('--caber', antes || '1');
   void device.offsetWidth; device.classList.remove('medindo');
   return !cabem5 && cabem8 ? 8 : 6;
