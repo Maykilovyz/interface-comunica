@@ -692,6 +692,19 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .roda-centro .bi { width: 1.5em; height: 1.5em; }
 .roda-pag { display: block; font-size: .86em; font-weight: 600; opacity: .85; margin-top: .1em; }
 
+
+/* ===== Toque confiável: figuras não são arrastáveis e o clique vai sempre para o botão =====
+   No Firefox (e em telas de toque), um pequeno movimento sobre uma <img> inicia "arrastar imagem" e cancela o clique. */
+.device .b img, .device .b svg, .device .b .ico, .device .b .txt { pointer-events: none; }
+.device img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+
+
+/* ===== Roda: pressionar não pode tirar a tecla do lugar =====
+   O "afundar" genérico (.b:active { transform: translateY }) apagava o transform que posiciona a tecla no círculo:
+   a tecla pulava para o centro, o soltar do dedo caía no fundo da roda e a palavra não entrava na frase. */
+.device .roda-tecla:active { transform: translate(-50%, -50%) rotate(var(--a)) translate(calc(var(--d) * var(--r))) rotate(calc(var(--a) * -1)); scale: .95; }
+.device .roda-centro:active { transform: translate(-50%, -50%); scale: .95; }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -911,14 +924,14 @@ function iconeUI(k) { // 'img:estrela', 'svg:sobre'… → nome do ícone de lin
 function pic(k) {
   if (!k) return '';
   if (usaLinha() && iconeUI(k)) return svgLinha(iconeUI(k));
-  if (k.startsWith('img:')) return `<img src="img/${k.slice(4)}.webp" alt="">`;
+  if (k.startsWith('img:')) return `<img src="img/${k.slice(4)}.webp" alt="" draggable="false">`;
   if (k.startsWith('svg:')) return svgFig(SVGS[k.slice(4)]);
   const n = k.toLowerCase();
-  if (IMG[n]) return `<img src="img/${IMG[n]}.webp" alt="">`;
+  if (IMG[n]) return `<img src="img/${IMG[n]}.webp" alt="" draggable="false">`;
   if (SVGS[semAcento(n)]) return svgFig(SVGS[semAcento(n)]);
   return (typeof pictogramaSugestao === 'function' && pictogramaSugestao(k)) || ''; // sem figura: fica só o nome
 }
-const bi = nome => (usaLinha() && LINHA[nome]) ? svgLinha(nome, 'bi') : `<img class="bi" src="img/${nome}.webp" alt="">`;
+const bi = nome => (usaLinha() && LINHA[nome]) ? svgLinha(nome, 'bi') : `<img class="bi" src="img/${nome}.webp" alt="" draggable="false">`;
 
 const CATEGORIAS = [
   { id: 'basico', ico: 'img:eu', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
@@ -1013,21 +1026,25 @@ function falarMensagem(texto) {
   clearTimeout(fimFalaTimer);
   fimFalaTimer = setTimeout(encerrar, Math.max(EXIBIR_MIN_MS, texto.length * 110)); // garante a volta mesmo sem voz instalada
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texto);
-  u.lang = 'pt-BR'; u.rate = 0.9;
-  const v = vozPt(); if (v) u.voice = v;
-  u.onend = terminar; u.onerror = terminar;
-  speechSynthesis.speak(u);
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR'; u.rate = 0.9;
+    const v = vozPt(); if (v) u.voice = v;
+    u.onend = terminar; u.onerror = terminar;
+    speechSynthesis.speak(u);
+  } catch (err) { console.warn('Voz indisponível', err); }
 }
 // Palavra escolhida ou leitura do destaque: curta e sem ocupar a barra.
 function falarCurto(texto, volume = 1) {
   if (!texto || !('speechSynthesis' in window) || S.falando) return;
+  try {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'pt-BR'; u.rate = 1; u.volume = volume;
   const v = vozPt(); if (v) u.voice = v;
   speechSynthesis.speak(u);
+  } catch (err) { console.warn('Voz indisponível', err); } // sem voz instalada o app continua funcionando
 }
 function pararFala() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -1521,8 +1538,8 @@ const ACOES = {
   add(w) {
     if (S.falada) { S.frase = []; S.falada = false; } // depois de falar, a próxima palavra começa frase nova
     S.frase.push(w); S.car = 0; S.rodaPag = 0; S.rodaDoInicio = false; S.animarUltimo = true; S.palavrasUsadas++;
-    if (S.falarPalavra) falarCurto(w);
-    render();
+    render();                              // a palavra aparece na frase primeiro
+    if (S.falarPalavra) falarCurto(w);     // depois é falada
   },
   rapida(id) { const r = RAPIDAS.find(x => x.id === id); falarMensagem(r.fala); },
   falar() {
@@ -1656,6 +1673,9 @@ const ACOES = {
 
 /* Proteção contra toque repetido (captura, antes de qualquer ação) */
 let ultimoToque = 0;
+// Firefox: arrastar uma figura cancelaria o toque. Nada no app é arrastável.
+app.addEventListener('dragstart', e => e.preventDefault());
+
 app.addEventListener('click', e => {
   if (!e.target.closest('button')) return;
   const agora = performance.now();
