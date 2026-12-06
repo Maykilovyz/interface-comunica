@@ -563,6 +563,24 @@ body {
 .device .slot-fixo { background: var(--btn-rec); }
 .device[data-perfil="junior"] .roda-centro { background: #ffffff; color: #103d5d; }
 
+
+/* ===== Abertura (igual à do site): azul-claro, logo animado e barra de carga ===== */
+.abertura { position: absolute; inset: 0; z-index: 30; background: #dfeeff; }
+.device .b.ab-entrar { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border-radius: 0; padding: 1em;
+  background: radial-gradient(70% 60% at 50% 42%, #ffffff 0%, #f1f8ff 45%, #dfeeff 100%); color: #103d5d; box-shadow: none; }
+.device .b.ab-entrar:active { transform: none; }
+.device .b.ab-entrar:focus-visible { outline-offset: -.6em; }
+.ab-centro { display: flex; flex-direction: column; align-items: center; gap: .9em; width: min(22em, 86%); }
+.logo-animado { width: min(11em, 34cqh); height: auto; overflow: visible; filter: drop-shadow(0 14px 22px rgba(16,61,93,.18)); }
+.ab-carga { display: block; width: 100%; height: .95em; border-radius: 999px; background: #dfeeff; box-shadow: inset 0 0 0 1.5px #8aaebe; overflow: hidden; }
+.ab-carga span { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #8fdcff, #2a72c8); animation: abCarrega 2.4s cubic-bezier(.4,.1,.3,1) .1s forwards; }
+@keyframes abCarrega { to { width: 100%; } }
+.ab-txt { font-family: 'Nunito', 'Manrope', sans-serif; font-weight: 800; font-size: 1.05em; color: #3f6a8c; text-align: center; }
+.ab-dica { font-size: .85em; font-weight: 700; color: #3f6a8c; opacity: 0; animation: abDica .5s ease-out 1.4s forwards; }
+@keyframes abDica { to { opacity: .85; } }
+@container device (orientation: portrait) { .logo-animado { width: min(12em, 60cqw); } }
+@media (prefers-reduced-motion: reduce) { .ab-carga span { width: 100%; } .ab-dica { opacity: .85; } }
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -660,6 +678,81 @@ const DESAFIOS = [
 const DISTRATORES = ['Você', 'Preciso', 'Estou', 'Gosto', 'Dormir', 'Água', 'Comer', 'Brincar', 'Feliz', 'Passear', 'Banheiro', 'Quero'];
 const LETRAS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'];
 
+// Logo animado da tela de abertura do app original (balão azul com o C amarelo).
+const LOGO_ANIMADO = `<svg class="logo-animado" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 640" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lgAzul" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc8ff"/>
+      <stop offset="0.55" stop-color="#3aa2fb"/>
+      <stop offset="1" stop-color="#1f74e0"/>
+    </linearGradient>
+    <linearGradient id="lgAmarelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff176"/>
+      <stop offset="0.6" stop-color="#ffe14d"/>
+      <stop offset="1" stop-color="#ffc21f"/>
+    </linearGradient>
+    <linearGradient id="lgBrilho" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="lgBalao" d="M200,507 A260 240 0 1 0 74,391 C82,470 76,525 48,566 C110,566 160,540 200,507 Z"/>
+    <path id="lgC" d="M415,233 A105 105 0 1 0 415,367"/>
+    <clipPath id="lgClip"><use href="#lgBalao"/></clipPath>
+  </defs>
+
+  <style>
+    .lg-all    { transform-box: view-box; transform-origin: 300px 320px;
+              animation: lgPop .7s cubic-bezier(.34,1.56,.64,1) both,
+                         lgBob 3s ease-in-out .9s infinite; }
+    .lg-letra { transform-box: view-box; transform-origin: 335px 300px;
+              animation: lgCIn .7s cubic-bezier(.34,1.56,.64,1) .35s both,
+                         lgTalk 3s ease-in-out 1.2s infinite; }
+    .lg-brilho  { animation: lgSweep 3s ease-in-out 1s infinite; }
+
+    @keyframes lgPop  { 0% { transform: scale(0) rotate(-12deg); opacity: 0 }
+                      60% { opacity: 1 }
+                      100% { transform: scale(1) rotate(0); opacity: 1 } }
+    @keyframes lgBob  { 0%,100% { transform: translateY(0) rotate(0) }
+                      50% { transform: translateY(-14px) rotate(-2deg) } }
+    @keyframes lgCIn  { 0% { transform: scale(0) rotate(-180deg); opacity: 0 }
+                      100% { transform: scale(1) rotate(0); opacity: 1 } }
+    @keyframes lgTalk { 0%,70%,100% { transform: scale(1) }
+                      78% { transform: scale(1.08, .92) }
+                      86% { transform: scale(.96, 1.05) }
+                      93% { transform: scale(1.02, .98) } }
+    @keyframes lgSweep { 0% { transform: translateX(-700px) }
+                       45%,100% { transform: translateX(700px) } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lg-all, .lg-letra, .lg-brilho { animation: none; }
+    }
+  </style>
+
+  <g class="lg-all">
+    <!-- borda branca tipo adesivo -->
+    <use href="#lgBalao" fill="#fff" stroke="#fff" stroke-width="40" stroke-linejoin="round"/>
+    <!-- balão -->
+    <use href="#lgBalao" fill="url(#lgAzul)" stroke="#123a85" stroke-width="14" stroke-linejoin="round"/>
+    <!-- brilho fixo -->
+    <path d="M110,250 C130,150 210,95 300,85" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="93" cy="298" r="9" fill="#fff" fill-opacity=".5"/>
+
+    <!-- letra C -->
+    <g class="lg-letra">
+      <use href="#lgC" fill="none" stroke="#123a85" stroke-width="116" stroke-linecap="round"/>
+      <use href="#lgC" fill="none" stroke="url(#lgAmarelo)" stroke-width="92" stroke-linecap="round"/>
+      <path d="M250,205 C268,182 298,170 330,168" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="16" stroke-linecap="round"/>
+      <path d="M392,398 C406,395 418,389 426,381" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/>
+    </g>
+
+    <!-- reflexo que atravessa -->
+    <g clip-path="url(#lgClip)">
+      <rect class="lg-brilho" x="200" y="-100" width="140" height="840" fill="url(#lgBrilho)" transform-origin="270 320" style="transform-box: view-box"/>
+    </g>
+  </g>
+</svg>`;
+
 // Ilustrações do app (reduzidas para img/*.webp) por palavra.
 const IMG = { 'eu': 'eu', 'você': 'voce', 'quero': 'quero', 'quer': 'quero', 'preciso': 'preciso', 'estou': 'estou', 'está': 'estou',
   'gosto': 'gosto', 'gosta': 'gosto', 'vou': 'vou', 'vai': 'vou', 'mãe': 'mae', 'pai': 'pai', 'professor': 'professor', 'amigo': 'amigo' };
@@ -733,7 +826,7 @@ S.minhas.forEach(m => CATEGORIAS.find(c => c.id === m.cat)?.palavras.push(m.labe
   if (p.get('figuras') === '1') { S.figuras = '1'; S.lerDestaque = true; }
   if (p.get('modo')) S.modo = S.modoPadrao = p.get('modo');
   if (p.get('abrir')) S.abrirEm = p.get('abrir');
-  S.tela = p.get('tela') || S.abrirEm;
+  S.tela = p.get('tela') || (p.get('abertura') === '0' ? S.abrirEm : 'abertura');
   if (p.get('frase')) S.frase = p.get('frase').split(',');
   if (p.get('cat')) S.cat = p.get('cat');
   if (p.get('varredura') === '1') S.varredura = true;
@@ -741,7 +834,7 @@ S.minhas.forEach(m => CATEGORIAS.find(c => c.id === m.cat)?.palavras.push(m.labe
   if (p.get('des')) S.desInicial = Number(p.get('des'));
   if (p.get('slot')) S.slot = Number(p.get('slot'));
   // Tela aberta pelo endereço: o Voltar leva ao Menu, como se o usuário tivesse vindo por ele.
-  if (!['comunicar', 'inicio'].includes(S.tela)) S.hist = S.tela === 'menu' ? [S.abrirEm] : [S.abrirEm, 'menu'];
+  if (!['comunicar', 'inicio', 'abertura'].includes(S.tela)) S.hist = S.tela === 'menu' ? [S.abrirEm] : [S.abrirEm, 'menu'];
 })();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1186,6 +1279,20 @@ function telaRapidaEscolher() {
     </div></div></div>`;
 }
 
+/* ---- Abertura: a mesma do site, com o logo animado e a barra de carga. Entra sozinha ou com um toque. ---- */
+const ABERTURA_MS = 2600;
+let aberturaTimer;
+function telaAbertura() {
+  clearTimeout(aberturaTimer);
+  aberturaTimer = setTimeout(() => { if (S.tela === 'abertura') ACOES.entrar(); }, ABERTURA_MS);
+  return `<div class="abertura" role="status">
+    ${btn('entrar', null, `<span class="ab-centro">${LOGO_ANIMADO}
+      <span class="ab-carga" aria-hidden="true"><span></span></span>
+      <span class="ab-txt">Comunicação simples, clara e no seu ritmo</span>
+      <span class="ab-dica">Toque para entrar</span></span>`, 'ab-entrar', 'data-scan="1" data-nome="Entrar" aria-label="Carregando o Comunica. Toque para entrar agora."')}
+  </div>`;
+}
+
 function telaGenerica() {
   return `<div class="tela">${cabecalho(S.tela)}<div class="corpo"><div class="aviso-tela">Tela não encontrada.</div></div></div>`;
 }
@@ -1209,7 +1316,7 @@ function render() {
   if (app.contains(document.activeElement) && !S.dialogo) S.foco[S.tela] = chaveFoco(document.activeElement);
   const telas = { comunicar: telaComunicar, inicio: telaInicio, menu: telaMenu, ajustes: telaAjustes, favoritos: telaFavoritos,
     personalizar: telaPersonalizar, pzCategoria: telaPzCategoria, pzLista: telaPzLista, letras: telaLetras, desafio: telaDesafio,
-    perfil: telaPerfil, sobre: telaSobre, rapidas: telaRapidas, rapidaEscolher: telaRapidaEscolher };
+    perfil: telaPerfil, sobre: telaSobre, abertura: telaAbertura, rapidas: telaRapidas, rapidaEscolher: telaRapidaEscolher };
   app.innerHTML = (telas[S.tela] || telaGenerica)() + (S.dialogo ? dialogoHtml() : '');
   S.animarUltimo = false;
   device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema; device.dataset.figuras = S.figuras;
@@ -1235,7 +1342,7 @@ function voltar() {
 function reabrir() {
   pararFala();
   Object.assign(S, { frase: [], falada: false, cat: null, car: 0, rodaPag: 0, dialogo: null, hist: [], foco: {} });
-  S.modo = S.modoPadrao; S.tela = S.abrirEm; render();
+  S.modo = S.modoPadrao; S.tela = 'abertura'; render();
 }
 
 /* ---------------- Ações ---------------- */
@@ -1282,6 +1389,7 @@ const ACOES = {
     S.dialogo = { titulo: 'Remover dos favoritos?', texto: `“${t}” deixa de aparecer nas Favoritas.`, nao: 'Manter', sim: 'Remover frase', acao: () => { S.favs.splice(Number(i), 1); } };
     render();
   },
+  entrar() { clearTimeout(aberturaTimer); if (S.tela !== 'abertura') return; S.hist = []; S.tela = S.abrirEm; render(); },
   go(t) { go(t); },
   voltar() { voltar(); },
   modo(m) { S.modo = m; S.cat = null; S.hist = S.abrirEm === 'inicio' ? ['inicio'] : []; S.tela = 'comunicar'; render(); },
@@ -1472,6 +1580,7 @@ function mover(dir) {
   if (melhor) { melhor.focus(); lerDestaque(melhor); }
 }
 function acionar() {
+  if (S.tela === 'abertura') return ACOES.entrar(); // qualquer acionador entra no app
   if (S.varredura) return selecionarVarredura();
   const a = document.activeElement;
   if (app.contains(a) && a.matches('button')) a.click();
