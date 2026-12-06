@@ -4,6 +4,11 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.1] - 2026-12-06
+
+### Adicionado
+- Publicação no Render como site estático (`render.yaml`). Só o app e os documentos vão para o ar.
+
 ## [0.9.0] - 2026-12-06
 
 Repositório próprio.
@@ -160,6 +165,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.9.1]: ../../compare/v0.9.0...v0.9.1
 [0.9.0]: ../../compare/v0.8.1...v0.9.0
 [0.8.1]: ../../compare/v0.8.0...v0.8.1
 [0.8.0]: ../../compare/v0.7.2...v0.8.0

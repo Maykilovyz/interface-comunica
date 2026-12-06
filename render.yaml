@@ -1,0 +1,16 @@
+# Publicação no Render como site estático (Blueprint).
+# Só o app e os documentos vão para o ar: os testes ficam fora da pasta publicada.
+services:
+  - type: web
+    name: interface-comunica
+    runtime: static
+    buildCommand: rm -rf dist && mkdir dist && cp -r index.html img docs dist/
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

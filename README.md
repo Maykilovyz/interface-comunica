@@ -43,6 +43,15 @@ Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de a
 - A tela de 800×480 e os celulares precisam continuar funcionando.
 - Nenhuma dependência pesada.
 
+## Publicação no Render
+
+O arquivo `render.yaml` publica o protótipo no [Render](https://render.com) como site estático, sem custo. Só `index.html`, `img/` e `docs/` vão para o ar; os testes ficam de fora.
+
+1. Abra https://render.com/deploy?repo=https://github.com/Maykilovyz/interface-comunica e entre com a conta do GitHub.
+2. Confirme a criação do serviço `interface-comunica`.
+
+A cada `git push` na `main`, o Render publica a nova versão sozinho.
+
 ## Testes
 
 A bateria fica em `tests/bateria/`. Ela usa o Chrome sem janela (headless), controlado pelo protocolo CDP, e o Node 22 ou mais novo. Não precisa instalar pacotes.
