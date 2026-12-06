@@ -389,6 +389,134 @@ body {
 /* Foco/varredura: anel bem diferente da cor de ação (amarelo no adulto, ciano/azul no infantil) */
 .scan-item { box-shadow: 0 0 0 .55em color-mix(in srgb, var(--foco) 38%, transparent) !important; }
 
+
+/* ===== Telas do cuidador e do jogo ===== */
+.principal { background: var(--acento); color: var(--acento-tinta); border-color: var(--acento-borda);
+             box-shadow: 0 5px 0 var(--acento-sombra), 0 12px 24px rgba(0,0,0,.18); }
+.principal[aria-disabled="true"] { background: var(--sup); color: var(--tinta); border-color: var(--borda); box-shadow: none; }
+.nota { margin: 0; color: var(--tinta2); font-weight: 600; }
+.cab h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Teclado de letras: ordem alfabética, 6 por linha, cada linha é um bloco da varredura */
+.esc { flex: 1; min-height: 0; display: grid; gap: .75em; padding: 0 .75em .75em; grid-template-columns: minmax(0, 1fr) 13.5em; }
+.esc-esq { display: flex; flex-direction: column; gap: .5em; min-height: 0; }
+.esc-visor { flex: none; min-height: 3.4em; display: flex; align-items: center; gap: .1em; padding: .2em .9em;
+             background: var(--sup2); border: 2px solid var(--borda); border-radius: 18px; overflow: hidden; }
+.visor-txt { font-family: 'Nunito', 'Manrope', sans-serif; font-weight: 900; font-size: 1.7em; letter-spacing: .08em; white-space: pre; }
+.visor-vazio { color: var(--tinta2); font-weight: 600; }
+.cursor { width: .16em; height: 1.6em; background: var(--tinta); border-radius: 2px; animation: piscar 1.1s steps(1) infinite; }
+.visor-vazio + .cursor { display: none; }
+@keyframes piscar { 50% { opacity: 0; } }
+.tec { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .4em; }
+.tec-linha { flex: 1; min-height: 3.1em; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4em; border-radius: 14px; }
+.tecla { min-height: 0; padding: 0; font-size: 1.3em; font-weight: 800; border-radius: 14px; }
+.device[data-perfil="junior"] .tecla { border-radius: 14px; }
+.tecla-larga { grid-column: span 2; font-size: 1em; }
+.esc-dir { display: flex; flex-direction: column; gap: .55em; min-height: 0; }
+.esc-dir .b { min-height: 3.6em; justify-content: flex-start; text-align: left; padding: .3em .8em; }
+.esc-prev { flex: 1; min-height: 3em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em;
+            text-align: center; padding: .4em; border-radius: 18px; --pic: 3.2em;
+            background: color-mix(in srgb, var(--sup) 80%, transparent); border: 1px solid color-mix(in srgb, var(--borda) 55%, transparent); }
+.esc-prev strong { font-size: 1.25em; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.prev-sem { color: var(--tinta2); font-size: .85em; font-weight: 600; }
+.prev-antes { color: var(--tinta2); font-weight: 700; font-size: .9em; }
+.pz-cats, .rap-cat { height: auto; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); grid-auto-rows: minmax(6.2em, auto); }
+.rap-cat .pr-tile small, .slot small { font-size: .78em; font-weight: 600; color: inherit; opacity: .8; }
+.fav-falar .ico { --pic: 1.9em; }
+
+/* Desafio */
+.estrelas { margin-left: auto; display: flex; align-items: center; gap: .35em; padding: .3em .9em .3em .4em; border-radius: 999px;
+            background: var(--pilula); color: var(--pilula-tinta); font-size: 1.15em; }
+.estrelas .bi { width: 1.6em; height: 1.6em; }
+.des { flex: 1; min-height: 0; display: grid; gap: .75em; padding: 0 .75em .75em; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.des-esq { display: flex; flex-direction: column; gap: .6em; min-height: 0; }
+.des-cartao { flex: 1; min-height: 0; display: flex; align-items: center; gap: .9em; padding: .7em 1em; --pic: 3.4em;
+              background: var(--selecao); color: var(--selecao-tinta, var(--tinta)); border: 3px solid var(--selecao-borda); border-radius: 22px; }
+.des-cartao p { margin: 0; font-size: 1.2em; font-weight: 800; line-height: 1.25; }
+.device[data-perfil="senior"] .des-cartao p { font-family: 'Nunito', 'Manrope', sans-serif; font-weight: 900; }
+.des-frase { flex: none; min-height: 3.6em; display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding: .3em .6em;
+             background: var(--sup2); border: 2px solid var(--borda); border-radius: 18px; }
+.des-acoes { display: flex; gap: .6em; }
+.des-acoes .b { flex: 1; min-height: 3.8em; padding: .2em .4em; }
+.des-acoes .bi { width: 1.6em; height: 1.6em; }
+.des-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .6em; min-height: 0; }
+.des-opcoes .pr-tile { --pic: 2.8em; min-height: 0; }
+.dica-certa { outline: .3em dashed var(--sim); outline-offset: .15em; animation: brilho 1.2s ease-in-out infinite; }
+@keyframes brilho { 50% { outline-color: transparent; } }
+.des-ok { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; padding: 0 .75em .9em; text-align: center; }
+.des-estrela { width: 5.5em; height: 5.5em; object-fit: contain; animation: pop .4s ease-out; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.des-ok h2 { margin: 0; font-size: 2em; font-family: 'Nunito', 'Baloo 2', sans-serif; font-weight: 900; }
+.device[data-perfil="junior"] .des-ok h2 { font-family: 'Baloo 2', sans-serif; }
+.des-resp { margin: 0; font-size: 1.3em; font-weight: 800; }
+.des-sub { margin: 0 0 .5em; color: var(--tinta2); font-weight: 600; }
+.des-ok .des-acoes { width: min(30em, 100%); }
+
+/* Perfil */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: .6em; }
+.stat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .6em; align-items: center; padding: .6em .8em; --pic: 2.2em;
+        background: color-mix(in srgb, var(--sup) 92%, transparent); border: 1px solid color-mix(in srgb, var(--borda) 55%, transparent); border-radius: 18px; }
+.stat .ico { grid-row: span 2; }
+.stat strong { font-family: 'Nunito', 'Manrope', sans-serif; font-weight: 900; font-size: 1.6em; line-height: 1; }
+.stat span:last-child { color: var(--tinta2); font-weight: 600; font-size: .85em; }
+.ajuste label { font-weight: 800; }
+.ajuste label small { display: block; color: var(--tinta2); font-weight: 500; }
+.ajuste textarea { font: inherit; font-weight: 600; color: var(--tinta); background: var(--sup2); border: 2px solid var(--borda); border-radius: 14px; padding: .6em .8em; resize: vertical; min-height: 4.5em; width: 100%; }
+.ajuste textarea:focus-visible { outline: .25em solid var(--foco); outline-offset: .1em; }
+
+/* Sobre */
+.sobre-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: .75em; }
+.cartao { background: color-mix(in srgb, var(--sup) 92%, transparent); border: 1px solid color-mix(in srgb, var(--borda) 55%, transparent);
+          border-radius: 20px; padding: .9em 1.1em; display: flex; flex-direction: column; gap: .6em; }
+.cartao h2 { margin: 0; font-family: 'Manrope', sans-serif; font-size: .8em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta2); }
+.cartao p { margin: 0; line-height: 1.45; font-weight: 600; }
+.cartao .sub { color: var(--tinta2); font-size: .85em; }
+.logo-sobre { height: 2.6em; width: auto; align-self: flex-start; filter: drop-shadow(0 4px 6px rgba(0,0,0,.2)); }
+.device[data-perfil="senior"][data-tema="claro"] .logo-sobre { filter: drop-shadow(0 2px 2px rgba(16,61,93,.45)); }
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.passo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35em; font-weight: 700; font-size: .92em; line-height: 1.25; --pic: 2.6em; }
+.passo b { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--acento); color: var(--acento-tinta); margin-right: .25em; font-size: .85em; }
+.lista { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: .35em; font-weight: 600; line-height: 1.35; }
+
+/* Frases rápidas */
+.rap-edit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7em; }
+.slot { flex-direction: column; gap: .2em; min-height: 6em; --pic: 2.4em; }
+.slot-fixo { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 750; padding: .3em;
+             border: 2px dashed var(--borda); border-radius: 18px; color: var(--tinta); background: color-mix(in srgb, var(--sup) 50%, transparent); }
+
+@container device (orientation: portrait) {
+  .esc { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
+  .esc-esq { min-height: 0; }
+  .tec-linha { flex: none; min-height: 3.3em; }
+  .esc-prev { display: none; }
+  .esc-dir { flex-direction: row; flex-wrap: wrap; }
+  .esc-dir .b { flex: 1 1 9em; }
+  .des { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
+  .des-cartao { flex: none; }
+  .des-opcoes { grid-auto-rows: 5.6em; }
+  .rap-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .passos { grid-template-columns: 1fr; }
+  .passo { flex-direction: row; text-align: left; }
+  .estrelas { font-size: 1em; }
+  .cab h1 { font-size: 1.15em; }
+}
+
+
+.perfil-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: .2em 1em; }
+.perfil-grade .secao { min-width: 0; }
+.perfil-grade .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.perfil-grade .ajuste + .ajuste { margin-top: .6em; }
+.sobre-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.logo-sobre { height: 3.4em; }
+@container device (orientation: portrait) {
+  .perfil-grade, .sobre-grade { grid-template-columns: 1fr; }
+}
+
+
+@container device (orientation: portrait) {
+  .esc, .des { align-content: start; }
+  .cab h1 { white-space: normal; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -457,6 +585,35 @@ const RAPIDAS = [
   { id: 'banheiro', label: 'Banheiro', fala: 'Preciso ir ao banheiro', ico: 'Banheiro' }
 ];
 
+// Opções para trocar as frases rápidas (Sim e Não ficam fixas)
+const CATALOGO_RAPIDAS = [
+  { id: 'ajuda', label: 'Ajuda', fala: 'Preciso de ajuda', ico: 'svg:ajuda', tom: 'alerta' },
+  { id: 'dor', label: 'Dor', fala: 'Estou com dor', ico: 'Dor', tom: 'alerta' },
+  { id: 'agua', label: 'Água', fala: 'Quero água', ico: 'Água' },
+  { id: 'banheiro', label: 'Banheiro', fala: 'Preciso ir ao banheiro', ico: 'Banheiro' },
+  { id: 'pare', label: 'Pare', fala: 'Pare, por favor', ico: 'svg:pare', tom: 'alerta' },
+  { id: 'fome', label: 'Fome', fala: 'Estou com fome', ico: 'comida' },
+  { id: 'remedio', label: 'Remédio', fala: 'Preciso do remédio', ico: 'Remédio' },
+  { id: 'posicao', label: 'Mudar de posição', fala: 'Quero mudar de posição', ico: '' },
+  { id: 'cansado', label: 'Cansado', fala: 'Estou cansado', ico: 'sono' },
+  { id: 'bem', label: 'Estou bem', fala: 'Estou bem', ico: 'feliz' },
+  { id: 'obrigado', label: 'Obrigado', fala: 'Obrigado', ico: 'coracao' },
+  { id: 'mae', label: 'Mãe', fala: 'Quero a minha mãe', ico: 'mãe' },
+  { id: 'casa', label: 'Casa', fala: 'Quero ir para casa', ico: 'casa' },
+  { id: 'musica', label: 'Música', fala: 'Quero ouvir música', ico: 'musica' }
+];
+
+// Desafios do app original. Só a palavra certa entra na frase (aprendizagem sem erro).
+const DESAFIOS = [
+  { pergunta: 'Você está com sede. O que você quer dizer?', alvo: ['Eu', 'Quero', 'Água'], ico: 'Água' },
+  { pergunta: 'Você está com fome. O que você quer dizer?', alvo: ['Eu', 'Quero', 'Comer'], ico: 'comida' },
+  { pergunta: 'Você está cansado e quer descansar.', alvo: ['Eu', 'Estou', 'Cansado'], ico: 'sono' },
+  { pergunta: 'Você precisa ir ao banheiro.', alvo: ['Eu', 'Preciso', 'Banheiro'], ico: 'Banheiro' },
+  { pergunta: 'Você quer se divertir um pouco.', alvo: ['Eu', 'Quero', 'Brincar'], ico: 'Brincar' }
+];
+const DISTRATORES = ['Você', 'Preciso', 'Estou', 'Gosto', 'Dormir', 'Água', 'Comer', 'Brincar', 'Feliz', 'Passear', 'Banheiro', 'Quero'];
+const LETRAS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ'];
+
 // Ilustrações do app (reduzidas para img/*.webp) por palavra.
 const IMG = { 'eu': 'eu', 'você': 'voce', 'quero': 'quero', 'quer': 'quero', 'preciso': 'preciso', 'estou': 'estou', 'está': 'estou',
   'gosto': 'gosto', 'gosta': 'gosto', 'vou': 'vou', 'vai': 'vou', 'mãe': 'mae', 'pai': 'pai', 'professor': 'professor', 'amigo': 'amigo' };
@@ -485,12 +642,12 @@ function pic(k) {
 const bi = nome => `<img class="bi" src="img/${nome}.webp" alt="">`;
 
 const CATEGORIAS = [
-  { id: 'basico', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
-  { id: 'necessidades', label: 'Necessidades', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
-  { id: 'sentimentos', label: 'Sentimentos', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
-  { id: 'pessoas', label: 'Pessoas', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
-  { id: 'lugares', label: 'Lugares', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
-  { id: 'atividades', label: 'Atividades', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
+  { id: 'basico', ico: 'img:eu', label: 'Básico', palavras: ['Eu', 'Você', 'Quero', 'Preciso', 'Estou', 'Gosto', 'Não', 'Sim', 'Por favor', 'Obrigado', 'Pare'] },
+  { id: 'necessidades', ico: 'Água', label: 'Necessidades', palavras: ['Água', 'Comer', 'Banheiro', 'Ajuda', 'Descansar', 'Dormir', 'Remédio', 'Mudar de posição'] },
+  { id: 'sentimentos', ico: 'feliz', label: 'Sentimentos', palavras: ['Bem', 'Feliz', 'Triste', 'Cansado', 'Com medo', 'Com dor', 'Com fome', 'Com sede'] },
+  { id: 'pessoas', ico: 'img:mae', label: 'Pessoas', palavras: ['Mãe', 'Pai', 'Amigo', 'Professor', 'Médico', 'Enfermeiro'] },
+  { id: 'lugares', ico: 'casa', label: 'Lugares', palavras: ['Casa', 'Escola', 'Quarto', 'Hospital', 'Sair'] },
+  { id: 'atividades', ico: 'brincar', label: 'Atividades', palavras: ['Brincar', 'Assistir', 'Ouvir música', 'Passear', 'Dormir'] }
 ];
 
 const PROXIMAS = {
@@ -516,8 +673,11 @@ const S = {
   favs: ['Eu quero água', 'Estou com dor', 'Obrigado'],
   escala: 1, debounce: 0, falarPalavra: true, novaAposFalar: true, lerDestaque: false,
   varredura: false, velocidade: 1500,
-  dialogo: null, foco: {}, falando: false, exibindo: null, animarUltimo: false
+  dialogo: null, foco: {}, falando: false, exibindo: null, animarUltimo: false,
+  digitando: '', minhas: [{ label: 'Vovó', cat: 'pessoas' }, { label: 'Piscina', cat: 'lugares' }],
+  estrelas: 2, palavrasUsadas: 37, sugestao: '', slot: 2, des: null, desInicial: null
 };
+S.minhas.forEach(m => CATEGORIAS.find(c => c.id === m.cat)?.palavras.push(m.label));
 
 (function lerUrl() {
   const p = new URLSearchParams(location.search);
@@ -531,6 +691,11 @@ const S = {
   if (p.get('frase')) S.frase = p.get('frase').split(',');
   if (p.get('cat')) S.cat = p.get('cat');
   if (p.get('varredura') === '1') S.varredura = true;
+  if (p.get('dig')) S.digitando = p.get('dig');
+  if (p.get('des')) S.desInicial = Number(p.get('des'));
+  if (p.get('slot')) S.slot = Number(p.get('slot'));
+  // Tela aberta pelo endereço: o Voltar leva ao Menu, como se o usuário tivesse vindo por ele.
+  if (!['comunicar', 'inicio'].includes(S.tela)) S.hist = S.tela === 'menu' ? [S.abrirEm] : [S.abrirEm, 'menu'];
 })();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -538,7 +703,19 @@ const app = $('#app');
 const device = $('#device');
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const nomeModo = m => ({ carrossel: 'Carrossel', roda: 'Teclado circular', prancha: 'Prancha' })[m];
-const textoFrase = () => S.frase.map((w, i) => (i ? w.toLowerCase() : w)).join(' ');
+const textoDe = lista => lista.map((w, i) => (i ? w.toLowerCase() : w)).join(' ');
+const textoFrase = () => textoDe(S.frase);
+const formatar = t => t.trim().replace(/\s+/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+const embaralhar = lista => lista.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+// Tecla de acento: troca a última letra pelo próximo acento (a → á → â → ã → à → a).
+function trocarAcento(t) {
+  if (!t) return t;
+  const ciclos = { a: 'aáâãà', e: 'eéê', i: 'ií', o: 'oóôõ', u: 'uú', c: 'cç' };
+  const ult = t.slice(-1), ciclo = ciclos[semAcento(ult)];
+  if (!ciclo) return t;
+  const prox = ciclo[(ciclo.indexOf(ult.toLowerCase()) + 1) % ciclo.length];
+  return t.slice(0, -1) + (ult === ult.toUpperCase() ? prox.toUpperCase() : prox);
+}
 
 /* ---------------- Voz ---------------- */
 function vozPt() { return speechSynthesis.getVoices().find(v => (v.lang || '').toLowerCase().startsWith('pt')); }
@@ -600,8 +777,11 @@ const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-n
   btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
 ).join('')}</div>`;
 
-const cabecalho = (titulo, scan = 1) =>
-  `<header class="cab">${btn('voltar', null, `${bi('voltar')}Voltar`, 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1></header>`;
+const cabecalho = (titulo, scan = 1, extra = '') =>
+  `<header class="cab">${btn('voltar', null, `${bi('voltar')}Voltar`, 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1>${extra}</header>`;
+const opcao = (chave, valor, texto, atual) => btn('set', `${chave}:${valor}`, texto, '', `aria-pressed="${String(atual) === String(valor)}"`);
+const linhaAjuste = (titulo, sub, opcoes, scan) => `<div class="ajuste" data-scan="${scan}" data-nome="${esc(titulo)}"><div>${titulo}${sub ? `<small>${sub}</small>` : ''}</div><div class="opcoes">${opcoes}</div></div>`;
+const chipHtml = w => `<span class="chip">${pic(w) ? `<span class="ico" aria-hidden="true">${pic(w)}</span>` : ''}${esc(w)}</span>`;
 
 function sugestoes() {
   const ultima = (S.rodaDoInicio || S.falada) ? '' : (S.frase[S.frase.length - 1] || '').toLowerCase();
@@ -650,7 +830,7 @@ function modoPrancha() {
   if (!S.cat) {
     return `<div class="pr">
       ${btn('cat', 'fav', icoTxt('img:estrela', 'Favoritas'), 'pr-tile')}
-      ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.id, c.label), 'pr-tile')).join('')}
+      ${CATEGORIAS.map(c => btn('cat', c.id, icoTxt(c.ico, c.label), 'pr-tile')).join('')}
     </div>`;
   }
   const nome = S.cat === 'fav' ? 'Favoritas' : CATEGORIAS.find(x => x.id === S.cat).label;
@@ -738,7 +918,7 @@ function telaMenu() {
           ${item('ajustes', 'img:config', 'Ajustes')}
           ${item('desafio', 'img:alvo', S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação')}
           ${item('perfil', 'img:pessoa', 'Perfil')}
-          ${item('versao', 'desenhar', 'Versão com figuras')}
+          ${btn('figurasPerguntar', null, icoTxt('desenhar', S.figuras === '1' ? 'Versão com texto' : 'Versão com figuras'))}
           ${item('sobre', 'svg:sobre', 'Sobre o Comunica')}
         </div>
       </section>
@@ -756,17 +936,17 @@ function telaAjustes() {
         ${linha('Modo padrão', 'O modo que aparece ao abrir', op('modoPadrao', 'carrossel', 'Carrossel', S.modoPadrao) + op('modoPadrao', 'roda', 'Teclado circular', S.modoPadrao) + op('modoPadrao', 'prancha', 'Prancha', S.modoPadrao), 3)}
         ${linha('Depois de falar, começar frase nova', 'A frase falada continua na tela para quem está ouvindo; a próxima palavra começa outra frase', sn('novaAposFalar'), 4)}
         ${linha('Falar cada palavra ao escolher', '', sn('falarPalavra'), 5)}
-        <div class="ajuste"><div>Frases rápidas<small>${RAPIDAS.map(r => r.label).join(' · ')}. A edição entra na versão real.</small></div></div>
+        ${linha('Frases rápidas', RAPIDAS.map(r => r.label).join(' · '), btn('go', 'rapidas', `${bi('config')}Trocar frases rápidas`), 6)}
       </section>
       <section class="secao"><h2>Tela</h2>
-        ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 6)}
-        ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 7)}
+        ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 7)}
+        ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 8)}
       </section>
       <section class="secao"><h2>Acesso motor</h2>
-        ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 8)}
-        ${linha('Varredura', 'O destaque passa pelos blocos; o acionador escolhe', op('varredura', 'false', 'Desligada', S.varredura) + op('varredura', 'true', 'Por blocos', S.varredura), 9)}
-        ${linha('Velocidade da varredura', 'Tempo em cada bloco ou botão', op('velocidade', '1000', '1 s', S.velocidade) + op('velocidade', '1500', '1,5 s', S.velocidade) + op('velocidade', '2000', '2 s', S.velocidade) + op('velocidade', '3000', '3 s', S.velocidade), 10)}
-        ${linha('Ler o destaque em voz baixa', 'Diz o nome do bloco ou botão destacado pela varredura ou pelo joystick', sn('lerDestaque'), 11)}
+        ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 9)}
+        ${linha('Varredura', 'O destaque passa pelos blocos; o acionador escolhe', op('varredura', 'false', 'Desligada', S.varredura) + op('varredura', 'true', 'Por blocos', S.varredura), 10)}
+        ${linha('Velocidade da varredura', 'Tempo em cada bloco ou botão', op('velocidade', '1000', '1 s', S.velocidade) + op('velocidade', '1500', '1,5 s', S.velocidade) + op('velocidade', '2000', '2 s', S.velocidade) + op('velocidade', '3000', '3 s', S.velocidade), 11)}
+        ${linha('Ler o destaque em voz baixa', 'Diz o nome do bloco ou botão destacado pela varredura ou pelo joystick', sn('lerDestaque'), 12)}
       </section>
     </div></div>`;
 }
@@ -778,11 +958,190 @@ function telaFavoritos() {
   return `<div class="tela">${cabecalho('Favoritas')}<div class="corpo">${lista}</div></div>`;
 }
 
+/* ---- Teclado de letras (Personalizar e "Aa Letras"): linhas viram blocos da varredura ---- */
+function tecladoHtml() {
+  const teclas = LETRAS.map(l => btn('tecla', l, l, 'tecla', `aria-label="Letra ${l}"`));
+  teclas.push(btn('acento', null, '´ ~', 'tecla', 'aria-label="Pôr ou trocar o acento da última letra"'));
+  teclas.push(btn('tecla', ' ', 'Espaço', 'tecla tecla-larga', 'aria-label="Espaço"'));
+  const nomes = ['Letras A a F', 'Letras G a L', 'Letras M a R', 'Letras S a X', 'Letras Y, Z, Ç, acento e espaço'];
+  let html = '';
+  for (let i = 0, n = 0; i < teclas.length; i += 6, n++) html += `<div class="tec-linha" data-scan="${n + 1}" data-nome="${nomes[n]}">${teclas.slice(i, i + 6).join('')}</div>`;
+  return `<div class="tec" role="group" aria-label="Teclado de letras">${html}</div>`;
+}
+const visorHtml = () => `<div class="esc-visor" aria-live="polite" aria-label="Palavra escrita">${S.digitando
+  ? `<span class="visor-txt">${esc(S.digitando)}</span>` : '<span class="visor-vazio">Toque nas letras</span>'}<span class="cursor" aria-hidden="true"></span></div>`;
+function previaHtml(antes = '') {
+  const w = formatar(S.digitando);
+  if (!w) return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}<span class="prev-sem">A palavra aparece aqui</span></div>`;
+  const f = pic(w);
+  return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}${f ? `<span class="ico">${f}</span>` : ''}<strong>${esc(w)}</strong>${f ? '' : '<span class="prev-sem">sem figura</span>'}</div>`;
+}
+
+function telaPersonalizar() {
+  const vazio = !formatar(S.digitando) ? 'aria-disabled="true"' : '';
+  return `<div class="tela">${cabecalho('Personalizar palavras', 7)}
+    <div class="esc">
+      <div class="esc-esq">${visorHtml()}${tecladoHtml()}</div>
+      <div class="esc-dir" data-scan="6" data-nome="Ações">
+        ${previaHtml()}
+        ${btn('pzEscolherCat', null, `${bi('concluir')}Guardar palavra`, 'principal', vazio)}
+        ${btn('apagarLetra', null, `${bi('apagar')}Apagar letra`, '', vazio)}
+        ${btn('go', 'pzLista', `${bi('livro')}Minhas palavras (${S.minhas.length})`)}
+      </div>
+    </div></div>`;
+}
+
+function telaPzCategoria() {
+  const w = formatar(S.digitando);
+  return `<div class="tela">${cabecalho(`Onde guardar “${esc(w)}”?`, 2)}
+    <div class="corpo"><div class="pr pz-cats" data-scan="1" data-nome="Categorias">
+      ${CATEGORIAS.map(c => btn('pzGuardar', c.id, icoTxt(c.ico, c.label), 'pr-tile')).join('')}
+    </div></div></div>`;
+}
+
+function telaPzLista() {
+  const lista = S.minhas.length
+    ? S.minhas.map((m, i) => {
+        const cat = CATEGORIAS.find(c => c.id === m.cat)?.label || 'Sem categoria';
+        return `<div class="fav-linha" data-scan="${i + 2}" data-nome="${esc(m.label)}">${btn('ouvirPalavra', m.label, `${pic(m.label) ? `<span class="ico" aria-hidden="true">${pic(m.label)}</span>` : ''}<span>${esc(m.label)} <small>· ${cat}</small></span>`, 'fav-falar', `aria-label="Ouvir ${esc(m.label)}, em ${cat}"`)}${btn('pzRemover', i, 'Remover', 'fav-rem', `aria-label="Remover a palavra ${esc(m.label)}"`)}</div>`;
+      }).join('')
+    : `<div class="aviso-tela">Nenhuma palavra criada ainda. Volte e escreva uma palavra com o teclado.</div>`;
+  return `<div class="tela">${cabecalho('Minhas palavras')}<div class="corpo">${lista}</div></div>`;
+}
+
+function telaLetras() {
+  const vazio = !formatar(S.digitando) ? 'aria-disabled="true"' : '';
+  return `<div class="tela">${cabecalho('Escrever uma palavra', 7)}
+    <div class="esc">
+      <div class="esc-esq">${visorHtml()}${tecladoHtml()}</div>
+      <div class="esc-dir" data-scan="6" data-nome="Ações">
+        ${previaHtml(S.falada ? '' : textoFrase())}
+        ${btn('letrasPor', null, `${bi('concluir')}Pôr na frase`, 'principal', vazio)}
+        ${btn('ouvirDigitado', null, `${bi('falar')}Ouvir palavra`, '', vazio)}
+        ${btn('apagarLetra', null, `${bi('apagar')}Apagar letra`, '', vazio)}
+      </div>
+    </div></div>`;
+}
+
+function novoDesafio(falar) {
+  let i = S.desInicial;
+  if (i == null || !DESAFIOS[i]) { do { i = Math.floor(Math.random() * DESAFIOS.length); } while (DESAFIOS.length > 1 && S.des && i === S.des.i); }
+  S.desInicial = null;
+  const d = DESAFIOS[i];
+  const extras = embaralhar(DISTRATORES.filter(w => !d.alvo.includes(w))).slice(0, 3);
+  S.des = { i, frase: [], erros: 0, feito: false, opcoes: embaralhar([...d.alvo, ...extras]) };
+  if (falar) falarCurto(d.pergunta);
+}
+function telaDesafio() {
+  if (!S.des) novoDesafio(false);
+  const d = DESAFIOS[S.des.i], x = S.des;
+  const titulo = S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação';
+  const estrelas = `<div class="estrelas" aria-label="${S.estrelas} ${S.estrelas === 1 ? 'estrela' : 'estrelas'}">${bi('estrela')}<strong>${S.estrelas}</strong></div>`;
+  if (x.feito) {
+    return `<div class="tela">${cabecalho(titulo, 3, estrelas)}
+      <div class="des-ok">
+        <img class="des-estrela" src="img/estrela.webp" alt="">
+        <h2>Muito bem!</h2>
+        <p class="des-resp">“${esc(textoDe(x.frase))}”</p>
+        <p class="des-sub">Você ganhou 1 estrela.</p>
+        <div class="des-acoes">${btn('desOutro', null, `${bi('recarregar')}Próximo desafio`, 'principal', 'data-scan="1"')}${btn('desOuvirResp', null, `${bi('falar')}Ouvir a frase`, '', 'data-scan="2"')}</div>
+      </div></div>`;
+  }
+  const esperado = d.alvo[x.frase.length];
+  const frase = x.frase.length ? x.frase.map(chipHtml).join('') : '<span class="frase-vazia">Monte a resposta aqui</span>';
+  return `<div class="tela">${cabecalho(titulo, 3, estrelas)}
+    <div class="des">
+      <div class="des-esq">
+        <div class="des-cartao">${pic(d.ico) ? `<span class="ico" aria-hidden="true">${pic(d.ico)}</span>` : ''}<p>${esc(d.pergunta)}</p></div>
+        <div class="des-frase" aria-live="polite" aria-label="Minha resposta">${frase}</div>
+        <div class="des-acoes" data-scan="2" data-nome="Ações do desafio">
+          ${btn('desOuvir', null, `${bi('falar')}Ouvir`, '', 'aria-label="Ouvir o desafio"')}
+          ${btn('desApagar', null, `${bi('apagar')}Apagar`, '', x.frase.length ? '' : 'aria-disabled="true"')}
+          ${btn('desOutro', null, `${bi('recarregar')}Outro`, '', 'aria-label="Outro desafio"')}
+        </div>
+      </div>
+      <div class="des-opcoes" data-scan="1" data-nome="Palavras">
+        ${x.opcoes.map(w => btn('desEscolher', w, icoTxt(w, w), `pr-tile${x.erros >= 2 && w === esperado ? ' dica-certa' : ''}`)).join('')}
+      </div>
+    </div></div>`;
+}
+
+function telaPerfil() {
+  const stat = (n, txt, ico) => `<div class="stat">${ico ? `<span class="ico" aria-hidden="true">${pic(ico)}</span>` : ''}<strong>${n}</strong><span>${txt}</span></div>`;
+  return `<div class="tela">${cabecalho('Perfil')}
+    <div class="corpo perfil-grade">
+      <section class="secao"><h2>Quem usa</h2>
+        ${linhaAjuste('Perfil', 'Sênior para jovens, adultos e idosos. Júnior para crianças.', opcao('perfil', 'senior', 'Sênior', S.perfil) + opcao('perfil', 'junior', 'Júnior', S.perfil), 2)}
+        ${linhaAjuste('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar.', opcao('figuras', '0', 'Com texto', S.figuras) + opcao('figuras', '1', 'Só figuras', S.figuras), 3)}
+      </section>
+      <section class="secao perfil-resumo"><h2>Resumo</h2>
+        <div class="stats">${stat(S.estrelas, S.estrelas === 1 ? 'estrela' : 'estrelas', 'img:estrela')}${stat(S.favs.length, 'frases favoritas', 'img:falar')}${stat(S.palavrasUsadas, 'palavras usadas', 'img:carrossel')}${stat(S.minhas.length, 'palavras criadas', 'img:livro')}</div>
+      </section>
+      <section class="secao"><h2>Sugestões para a equipe</h2>
+        <div class="ajuste" data-scan="4" data-nome="Sugestões">
+          <label for="sugestao">Como podemos melhorar?<small>Para o cuidador ou terapeuta escrever.</small></label>
+          <textarea id="sugestao" rows="3">${esc(S.sugestao)}</textarea>
+          <div class="opcoes">${btn('sugestaoSalvar', null, 'Salvar sugestão')}</div>
+        </div>
+      </section>
+      <section class="secao"><h2>Conta</h2>
+        <div class="ajuste" data-scan="5" data-nome="Conta"><div>Sair desta conta<small>As frases e palavras ficam guardadas na conta.</small></div><div class="opcoes">${btn('sair', null, 'Sair da conta', 'limpar')}</div></div>
+      </section>
+    </div></div>`;
+}
+
+function telaSobre() {
+  return `<div class="tela">${cabecalho('Sobre o Comunica')}
+    <div class="corpo"><div class="sobre-grade">
+      <section class="cartao sobre-intro">
+        <img class="logo-sobre" src="img/logo.webp" alt="Comunica">
+        <p>O Comunica é um app de <strong>Comunicação Alternativa e Aumentativa (CAA)</strong>. A pessoa monta frases com palavras e figuras, e o aparelho fala a frase em voz alta.</p>
+        <div class="opcoes" data-scan="2" data-nome="Ouvir">${btn('sobreOuvir', null, `${bi('falar')}Ouvir esta tela`)}</div>
+      </section>
+      <section class="cartao"><h2>Como usar</h2>
+        <div class="passos">
+          <div class="passo"><span class="ico" aria-hidden="true">${pic('img:eu')}</span><span><b>1</b> Escolha as palavras</span></div>
+          <div class="passo"><span class="ico" aria-hidden="true">${pic('img:falar')}</span><span><b>2</b> Toque em Falar</span></div>
+          <div class="passo"><span class="ico" aria-hidden="true">${pic('img:pessoa')}</span><span><b>3</b> A frase aparece grande para quem ouve</span></div>
+        </div>
+      </section>
+      <section class="cartao"><h2>Formas de usar</h2>
+        <ul class="lista">
+          <li><b>Toque:</b> botões grandes, com proteção contra toque repetido.</li>
+          <li><b>Joystick ou gamepad:</b> anda pela direção da tela. A escolhe e B volta.</li>
+          <li><b>Acionador:</b> a varredura destaca um bloco por vez.</li>
+          <li><b>Teclado:</b> setas, Enter e Esc.</li>
+        </ul>
+      </section>
+      <section class="cartao"><h2>Voz e IA</h2>
+        <p>A voz vem do próprio aparelho (Piper ou a voz do sistema). A correção de frases usa IA.</p>
+        <p class="sub">Protótipo do novo fluxo · dezembro de 2026</p>
+      </section>
+    </div></div></div>`;
+}
+
+function telaRapidas() {
+  const fixa = r => `<div class="slot slot-fixo">${icoTxt(r.ico, r.label)}<small>Fixa</small></div>`;
+  return `<div class="tela">${cabecalho('Frases rápidas')}
+    <div class="corpo">
+      <p class="nota">Ficam sempre à esquerda da tela Comunicar e falam com um toque. Sim e Não não mudam de lugar. Toque em uma das outras para trocar.</p>
+      <div class="rap-edit" data-scan="2" data-nome="Frases rápidas">${RAPIDAS.map((r, i) => i < 2 ? fixa(r)
+        : btn('slotEscolher', i, `${icoTxt(r.ico, r.label)}<small>“${esc(r.fala)}”</small>`, 'slot', `aria-label="Trocar ${esc(r.label)}, que diz ${esc(r.fala)}"`)).join('')}</div>
+    </div></div>`;
+}
+
+function telaRapidaEscolher() {
+  const atual = RAPIDAS[S.slot] || RAPIDAS[2];
+  const usadas = RAPIDAS.map(r => r.id);
+  const opcoes = CATALOGO_RAPIDAS.filter(c => c.id === atual.id || !usadas.includes(c.id));
+  return `<div class="tela">${cabecalho(`Trocar “${esc(atual.label)}” por`, 2)}
+    <div class="corpo"><div class="pr rap-cat" data-scan="1" data-nome="Opções">
+      ${opcoes.map(c => btn('slotTrocar', c.id, `${icoTxt(c.ico, c.label)}<small>“${esc(c.fala)}”</small>`, 'pr-tile', `aria-pressed="${c.id === atual.id}" aria-label="${esc(c.label)}: diz ${esc(c.fala)}"`)).join('')}
+    </div></div></div>`;
+}
+
 function telaGenerica() {
-  const titulos = { personalizar: 'Personalizar palavras', desafio: S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação', perfil: 'Perfil', versao: 'Versão com figuras', sobre: 'Sobre o Comunica' };
-  return `<div class="tela">${cabecalho(titulos[S.tela] || S.tela)}<div class="corpo">
-    <div class="aviso-tela">Esta tela continua com o conteúdo de hoje. Muda só o cabeçalho: o <strong>← Voltar</strong> grande fica sempre neste lugar e volta para a tela anterior.</div>
-  </div></div>`;
+  return `<div class="tela">${cabecalho(S.tela)}<div class="corpo"><div class="aviso-tela">Tela não encontrada.</div></div></div>`;
 }
 
 function dialogoHtml() {
@@ -790,7 +1149,7 @@ function dialogoHtml() {
   return `<div class="dlg-fundo"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitulo" aria-describedby="dlgTexto">
     <h2 id="dlgTitulo">${esc(d.titulo)}</h2>
     <p id="dlgTexto">${esc(d.texto)}</p>
-    <div class="dlg-bts">${btn('dlgNao', null, esc(d.nao), '', 'data-scan="1"')}${btn('dlgSim', null, esc(d.sim), 'perigo-cheio', 'data-scan="2"')}</div>
+    <div class="dlg-bts">${btn('dlgNao', null, esc(d.nao), '', 'data-scan="1"')}${btn('dlgSim', null, esc(d.sim), d.tipo === 'ok' ? 'principal' : 'perigo-cheio', 'data-scan="2"')}</div>
   </div></div>`;
 }
 
@@ -802,7 +1161,9 @@ function chaveFoco(el) {
 }
 function render() {
   if (app.contains(document.activeElement) && !S.dialogo) S.foco[S.tela] = chaveFoco(document.activeElement);
-  const telas = { comunicar: telaComunicar, inicio: telaInicio, menu: telaMenu, ajustes: telaAjustes, favoritos: telaFavoritos };
+  const telas = { comunicar: telaComunicar, inicio: telaInicio, menu: telaMenu, ajustes: telaAjustes, favoritos: telaFavoritos,
+    personalizar: telaPersonalizar, pzCategoria: telaPzCategoria, pzLista: telaPzLista, letras: telaLetras, desafio: telaDesafio,
+    perfil: telaPerfil, sobre: telaSobre, rapidas: telaRapidas, rapidaEscolher: telaRapidaEscolher };
   app.innerHTML = (telas[S.tela] || telaGenerica)() + (S.dialogo ? dialogoHtml() : '');
   S.animarUltimo = false;
   device.dataset.tam = S.tam; device.dataset.perfil = S.perfil; device.dataset.tema = S.tema; device.dataset.figuras = S.figuras;
@@ -835,7 +1196,7 @@ function reabrir() {
 const ACOES = {
   add(w) {
     if (S.falada) { S.frase = []; S.falada = false; } // depois de falar, a próxima palavra começa frase nova
-    S.frase.push(w); S.car = 0; S.rodaPag = 0; S.rodaDoInicio = false; S.animarUltimo = true;
+    S.frase.push(w); S.car = 0; S.rodaPag = 0; S.rodaDoInicio = false; S.animarUltimo = true; S.palavrasUsadas++;
     if (S.falarPalavra) falarCurto(w);
     render();
   },
@@ -865,7 +1226,7 @@ const ACOES = {
   carProx() { S.car++; render(); },
   rodaInicio() { S.rodaDoInicio = true; S.rodaPag = 0; render(); },
   rodaMais() { S.rodaPag++; render(); },
-  rodaLetras() { aviso('No app real: abre o teclado de letras'); },
+  rodaLetras() { S.digitando = ''; go('letras'); },
   corrigir() { aviso(S.frase.length ? 'No app real: a IA corrige a frase' : 'Monte uma frase primeiro'); },
   cat(id) { S.cat = id; render(); },
   catVoltar() { S.cat = null; render(); },
@@ -882,7 +1243,89 @@ const ACOES = {
     const [k, v] = par.split(':');
     S[k] = v === 'true' ? true : v === 'false' ? false : /^[\d.]+$/.test(v) ? Number(v) : v;
     if (k === 'modoPadrao') S.modo = v;
+    if (k === 'figuras') { S.figuras = v; S.lerDestaque = v === '1'; }
     render();
+  },
+  // Teclado de letras
+  tecla(l) {
+    if (l === ' ' && (!S.digitando || S.digitando.endsWith(' '))) return;
+    if (S.digitando.length >= 24) return aviso('A palavra já está grande');
+    S.digitando += l; render();
+  },
+  acento() { S.digitando = trocarAcento(S.digitando); render(); },
+  apagarLetra() { S.digitando = S.digitando.slice(0, -1); render(); },
+  ouvirDigitado() { falarCurto(formatar(S.digitando)); },
+  ouvirPalavra(w) { falarCurto(w); },
+  letrasPor() {
+    const w = formatar(S.digitando); if (!w) return;
+    S.digitando = ''; S.tela = S.hist.pop() || 'comunicar';
+    ACOES.add(w);
+  },
+  // Personalizar
+  pzEscolherCat() { if (formatar(S.digitando)) go('pzCategoria'); },
+  pzGuardar(cat) {
+    const w = formatar(S.digitando); if (!w) return;
+    const c = CATEGORIAS.find(x => x.id === cat);
+    if (!c.palavras.some(p => semAcento(p) === semAcento(w))) c.palavras.push(w);
+    S.minhas = S.minhas.filter(m => semAcento(m.label) !== semAcento(w));
+    S.minhas.push({ label: w, cat });
+    S.digitando = ''; S.tela = S.hist.pop() || 'personalizar'; render();
+    aviso(`“${w}” guardada em ${c.label}`);
+  },
+  pzRemover(i) {
+    const m = S.minhas[i]; if (!m) return;
+    const c = CATEGORIAS.find(x => x.id === m.cat);
+    S.dialogo = { titulo: 'Remover a palavra?', texto: `“${m.label}” sai de ${c?.label || 'Minhas palavras'} e da prancha.`, nao: 'Manter', sim: 'Remover palavra',
+      acao: () => { S.minhas.splice(Number(i), 1); if (c) c.palavras = c.palavras.filter(p => p !== m.label); } };
+    render();
+  },
+  // Desafio
+  desEscolher(w) {
+    const d = DESAFIOS[S.des.i], x = S.des;
+    if (x.feito) return;
+    if (w === d.alvo[x.frase.length]) {
+      x.frase.push(w); x.erros = 0;
+      if (x.frase.length === d.alvo.length) { x.feito = true; S.estrelas++; falarCurto(`Muito bem! ${textoDe(x.frase)}.`); }
+      else falarCurto(w);
+    } else {
+      x.erros++;
+      falarCurto('Tente outra palavra');
+      aviso(x.erros >= 2 ? 'A palavra certa está brilhando' : 'Quase! Tente outra palavra');
+    }
+    render();
+  },
+  desApagar() { S.des.frase.pop(); render(); },
+  desOuvir() { falarCurto(DESAFIOS[S.des.i].pergunta); },
+  desOuvirResp() { falarCurto(textoDe(S.des.frase)); },
+  desOutro() { novoDesafio(true); render(); },
+  // Perfil, conta e versão com figuras
+  sugestaoSalvar() {
+    const t = $('#sugestao')?.value.trim() || '';
+    S.sugestao = t; aviso(t ? 'Sugestão salva. Obrigado!' : 'Escreva a sugestão primeiro');
+  },
+  sair() {
+    S.dialogo = { titulo: 'Sair desta conta?', texto: 'Para usar de novo, será preciso entrar na conta.', nao: 'Ficar', sim: 'Sair da conta',
+      acao: () => aviso('No protótipo, a conta continua aberta') };
+    render();
+  },
+  figurasPerguntar() {
+    const liga = S.figuras !== '1';
+    S.dialogo = liga
+      ? { titulo: 'Usar só figuras?', texto: 'As palavras aparecem como figuras, e o nome é falado ao destacar. Dá para desfazer em Perfil.', nao: 'Agora não', sim: 'Usar só figuras', tipo: 'ok' }
+      : { titulo: 'Mostrar o texto de novo?', texto: 'As palavras voltam a aparecer com figura e nome.', nao: 'Agora não', sim: 'Mostrar texto', tipo: 'ok' };
+    S.dialogo.acao = () => { S.figuras = liga ? '1' : '0'; S.lerDestaque = liga; aviso(liga ? 'Só figuras ligado' : 'Texto de volta'); };
+    render();
+  },
+  sobreOuvir() {
+    falarCurto('O Comunica é um app de comunicação alternativa. Escolha as palavras, toque em Falar, e a frase aparece grande para quem ouve.');
+  },
+  // Frases rápidas
+  slotEscolher(i) { S.slot = Number(i); go('rapidaEscolher'); },
+  slotTrocar(id) {
+    const c = CATALOGO_RAPIDAS.find(x => x.id === id); if (!c) return;
+    RAPIDAS[S.slot] = { ...c };
+    S.tela = S.hist.pop() || 'rapidas'; render();
+    aviso(`Agora a frase rápida diz “${c.fala}”`);
   }
 };
 
@@ -991,6 +1434,12 @@ function acionar() {
 
 document.addEventListener('keydown', e => {
   const naBarra = e.target.closest?.('.dev');
+  if (e.target.matches?.('textarea, input') && e.key !== 'Escape') return; // campo de texto do cuidador
+  // Nas telas com teclado de letras, o teclado físico também escreve.
+  if ((S.tela === 'personalizar' || S.tela === 'letras') && !S.dialogo && !naBarra && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (/^[a-zà-üç]$/i.test(e.key)) { e.preventDefault(); ACOES.tecla(e.key.toUpperCase()); return; }
+    if (e.key === 'Backspace' && S.digitando) { e.preventDefault(); ACOES.apagarLetra(); return; }
+  }
   if (e.key === 'Tab' && S.dialogo) { // foco preso no diálogo
     const bts = [...app.querySelectorAll('.dlg button')];
     const i = bts.indexOf(document.activeElement);
