@@ -4,6 +4,14 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.11.0] - 2026-12-06
+
+### Alterado
+- **Palavras só com o nome, sem figura.** A escolha é feita pela palavra escrita.
+  - Vale para o carrossel, a roda, a prancha, as opções do Desafio, a barra da frase e a prévia das Letras.
+  - O nome ficou maior no cartão do carrossel e nas teclas da roda.
+- **Continuam com figura:** o Menu, os ícones dos botões, as frases rápidas, as categorias da prancha e a ilustração da pergunta do Desafio.
+
 ## [0.10.0] - 2026-12-06
 
 ### Removido
@@ -178,6 +186,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.11.0]: ../../compare/v0.10.0...v0.11.0
 [0.10.0]: ../../compare/v0.9.2...v0.10.0
 [0.9.2]: ../../compare/v0.9.1...v0.9.2
 [0.9.1]: ../../compare/v0.9.0...v0.9.1

@@ -713,6 +713,10 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 /* Largura mínima: se o meio da tela ficar estreito demais, o ajuste automático diminui a letra da tela em vez de virar uma "pílula". */
 .device .b.car-card { container-type: inline-size; min-width: 6em; }
 .device .b.car-card .txt { max-width: 100%; }
+/* Palavras sem figura: o nome ocupa o lugar dela, maior no cartão do carrossel e nas teclas da roda */
+.car-card .txt { font-size: 3em; }
+@container modo (max-height: 17em) { .car-card .txt { font-size: 2.4em; } }
+.device .roda-tecla { font-size: max(12px, calc(var(--d) * .058)); }
 .device .b.car-card .cabe { display: block; font-size: max(12px, min(1em, calc(100cqi / (var(--L, 5) * .62)))); }
 /* Roda: com 4 palavras quando o espaço é muito pequeno, as teclas continuam grandes (sem encostar no centro) */
 .roda[data-n="4"] { --w: .36; --h: .26; --r: .32; }
@@ -1192,9 +1196,13 @@ const fatorTexto = txt => { const L = maiorPalavra(txt); return L <= 9 ? 1 : L <
 const tamTexto = (f, base = '100%') => `font-size:max(12px, calc(${base} * ${f}))`;
 const icoTxt = (k, txt) => { const p = pic(k), f = fatorTexto(txt);
   return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt">${f < 1 ? `<span style="${tamTexto(f)}">${esc(txt)}</span>` : esc(txt)}</span>`; };
+// Palavras só com o nome, sem figura: a seleção é feita pela palavra escrita. As figuras ficam no Menu, nos ícones
+// dos botões, nas frases rápidas e nas categorias da prancha.
+const txtPalavra = txt => { const f = fatorTexto(txt);
+  return `<span class="txt">${f < 1 ? `<span style="${tamTexto(f)}">${esc(txt)}</span>` : esc(txt)}</span>`; };
 // Cartão do carrossel: o nome encolhe para caber na largura do próprio cartão (estreito com letra grande), sem quebrar a palavra.
-const icoTxtCartao = w => { const p = pic(w);
-  return `${p ? `<span class="ico" aria-hidden="true">${p}</span>` : ''}<span class="txt"><span class="cabe" style="--L:${Math.max(3, maiorPalavra(w))}">${esc(w)}</span></span>`; };
+const icoTxtCartao = w => {
+  return `<span class="txt"><span class="cabe" style="--L:${Math.max(3, maiorPalavra(w))}">${esc(w)}</span></span>`; };
 
 const rapidasHtml = (scan) => `<div class="c-rapidas" data-scan="${scan}" data-nome="Frases rápidas" aria-label="Frases rápidas">${RAPIDAS.map(r =>
   btn('rapida', r.id, icoTxt(r.ico, r.label), `rap ${r.tom ? 'tom-' + r.tom : ''}`, `aria-label="${esc(r.fala)}"`)
@@ -1204,7 +1212,7 @@ const cabecalho = (titulo, scan = 1, extra = '') =>
   `<header class="cab">${btn('voltar', null, `${bi('voltar')}Voltar`, 'btn-voltar', `data-scan="${scan}"`)}<h1>${titulo}</h1>${extra}</header>`;
 const opcao = (chave, valor, texto, atual) => btn('set', `${chave}:${valor}`, texto, '', `aria-pressed="${String(atual) === String(valor)}"`);
 const linhaAjuste = (titulo, sub, opcoes, scan) => `<div class="ajuste" data-scan="${scan}" data-nome="${esc(titulo)}"><div>${titulo}${sub ? `<small>${sub}</small>` : ''}</div><div class="opcoes">${opcoes}</div></div>`;
-const chipHtml = w => `<span class="chip">${pic(w) ? `<span class="ico" aria-hidden="true">${pic(w)}</span>` : ''}${esc(w)}</span>`;
+const chipHtml = w => `<span class="chip">${esc(w)}</span>`;
 
 function sugestoes() {
   const ultima = (S.rodaDoInicio || S.falada) ? '' : (S.frase[S.frase.length - 1] || '').toLowerCase();
@@ -1217,7 +1225,7 @@ function modoCarrossel() {
   const i = ((S.car % n) + n) % n;
   const ant = lista[(i - 1 + n) % n], atual = lista[i], prox = lista[(i + 1) % n];
   // Tocar em qualquer palavra visível já a coloca na frase; só as setas giram o carrossel.
-  const lado = (w) => btn('add', w, icoTxt(w, w), 'car-lado', `aria-label="Escolher ${esc(w)}" data-nome="${esc(w)}" tabindex="-1"`);
+  const lado = (w) => btn('add', w, txtPalavra(w), 'car-lado', `aria-label="Escolher ${esc(w)}" data-nome="${esc(w)}" tabindex="-1"`);
   const novaFrase = !S.frase.length || S.falada;
   return `<div class="car">
     <div class="sobretitulo">${novaFrase ? 'Começar a frase' : 'Próxima palavra'}</div>
@@ -1251,7 +1259,7 @@ function modoRoda() {
   const noInicio = pag === 0 && (S.rodaDoInicio || S.falada || !S.frase.length);
   return `<div class="roda-wrap">
     <div class="roda" data-n="${nGeo}" style="--n:${palavras.length}">
-      ${palavras.map((w, k) => btn('add', w, icoTxt(w, w), 'roda-tecla', `style="--i:${k}" data-nome="${esc(w)}"`)).join('')}
+      ${palavras.map((w, k) => btn('add', w, txtPalavra(w), 'roda-tecla', `style="--i:${k}" data-nome="${esc(w)}"`)).join('')}
       ${btn('rodaInicio', null, `${bi('voltar')}<span>Palavras iniciais</span>`, 'roda-centro', `data-nome="Palavras iniciais"${noInicio ? ' aria-disabled="true"' : ''}`)}
     </div>
     <div class="roda-sat">
@@ -1276,14 +1284,14 @@ function modoPrancha() {
     return `<div class="pr">${titulo}${voltar}${S.favs.map(f => btn('favFalar', f, icoTxt('img:falar', f), 'pr-tile', `aria-label="Falar: ${esc(f)}"`)).join('')}</div>`;
   }
   const c = CATEGORIAS.find(x => x.id === S.cat);
-  return `<div class="pr">${titulo}${voltar}${c.palavras.map(w => btn('add', w, icoTxt(w, w), 'pr-tile')).join('')}</div>`;
+  return `<div class="pr">${titulo}${voltar}${c.palavras.map(w => btn('add', w, txtPalavra(w), 'pr-tile')).join('')}</div>`;
 }
 
 /* ---------------- Barra da frase (atualiza sem redesenhar a tela) ---------------- */
 function barraHtml() {
   if (S.exibindo) return `<span class="exibe-texto">${esc(S.exibindo)}</span>`;
   if (!S.frase.length) return `<span class="frase-vazia">${S.perfil === 'junior' ? '<img class="guri-vazio" src="img/guri.webp" alt="">' : ''}Escolha palavras para montar uma frase</span>`;
-  const chips = S.frase.map((w, i) => `<span class="chip${S.animarUltimo && i === S.frase.length - 1 ? ' novo' : ''}">${pic(w) ? `<span class="ico" aria-hidden="true">${pic(w)}</span>` : ''}${esc(w)}</span>`).join('');
+  const chips = S.frase.map((w, i) => `<span class="chip${S.animarUltimo && i === S.frase.length - 1 ? ' novo' : ''}">${esc(w)}</span>`).join('');
   return chips + (S.falada ? `<span class="selo-falado">✓ falado</span>` : '');
 }
 function falarBtnEstado() {
@@ -1437,8 +1445,7 @@ const visorHtml = () => `<div class="esc-visor" aria-live="polite" aria-label="P
 function previaHtml(antes = '') {
   const w = formatar(S.digitando);
   if (!w) return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}<span class="prev-sem">A palavra aparece aqui</span></div>`;
-  const f = pic(w);
-  return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}${f ? `<span class="ico">${f}</span>` : ''}<strong${fatorTexto(w) < 1 ? ` style="${tamTexto(fatorTexto(w))}"` : ''}>${esc(w)}</strong>${f ? '' : '<span class="prev-sem">sem figura</span>'}</div>`;
+  return `<div class="esc-prev" aria-hidden="true">${antes ? `<span class="prev-antes">${esc(antes)}</span>` : ''}<strong${fatorTexto(w) < 1 ? ` style="${tamTexto(fatorTexto(w))}"` : ''}>${esc(w)}</strong></div>`;
 }
 
 function telaPersonalizar() {
@@ -1525,7 +1532,7 @@ function telaDesafio() {
         </div>
       </div>
       <div class="des-opcoes" data-scan="1" data-nome="Palavras">
-        ${x.opcoes.map(w => btn('desEscolher', w, icoTxt(w, w), `pr-tile${x.erros >= 2 && w === esperado ? ' dica-certa' : ''}`)).join('')}
+        ${x.opcoes.map(w => btn('desEscolher', w, txtPalavra(w), `pr-tile${x.erros >= 2 && w === esperado ? ' dica-certa' : ''}`)).join('')}
       </div>
     </div></div>`;
 }

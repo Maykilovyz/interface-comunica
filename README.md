@@ -27,7 +27,8 @@ Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de a
 ## O que tem no protótipo
 
 - **Comunicar:** três modos para montar a frase (carrossel, teclado circular "roda" e prancha), barra da frase, FALAR e frases rápidas.
-- **Letras:** teclado em ordem alfabética para escrever palavras que não estão nas figuras.
+  As palavras aparecem só com o nome, sem figura; o Menu, os botões e as frases rápidas têm figuras.
+- **Letras:** teclado em ordem alfabética para escrever palavras que não estão na lista.
 - **Desafio da comunicação:** jogo de aprendizagem sem erro.
 - **Telas do cuidador:**
   - Ajustes: tema, tamanho da letra, varredura e velocidade;
