@@ -581,6 +581,35 @@ body {
 @container device (orientation: portrait) { .logo-animado { width: min(12em, 60cqw); } }
 @media (prefers-reduced-motion: reduce) { .ab-carga span { width: 100%; } .ab-dica { opacity: .85; } }
 
+
+/* ===== Menu: modo à esquerda, grade regular de 2 colunas à direita ===== */
+.mn { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 1.1em; padding: 0 .75em .75em; }
+.mn-col { display: flex; flex-direction: column; gap: .55em; min-height: 0; }
+.mn h2 { margin: 0 0 .1em; font-family: 'Manrope', sans-serif; font-size: .8em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta2); }
+.mn-dir { gap: .9em; }
+.mn-bloco { display: flex; flex-direction: column; gap: .45em; min-height: 0; }
+.mn-cuidador { flex: 2; }
+.mn-bloco:not(.mn-cuidador) { flex: 1; }
+.mn-grade { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(4.3em, 1fr); gap: .6em; min-height: 0; }
+.device .b.mn-modo, .device .b.mn-item { flex: 1; min-height: 4.3em; justify-content: flex-start; text-align: left; gap: .7em; padding: .4em .9em; }
+.mn-modo { --pic: 2.5em; }
+.mn-item { --pic: 2.2em; }
+.mn-txt { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
+.mn-txt strong { font-size: 1.12em; font-weight: 800; line-height: 1.15; }
+.device .b .mn-txt small { font-size: .8em; font-weight: 600; }
+.device .b.mn-modo[aria-pressed="true"] small { font-weight: 800; }
+.device[data-tema="claro"] .b[aria-pressed="true"] .ico { background: #ffffff; border-radius: .7em; padding: .22em; }
+@container device (orientation: portrait) {
+  .mn { grid-template-columns: 1fr; overflow: auto; align-content: start; }
+  .mn-modos { flex-direction: row; flex-wrap: wrap; }
+  .mn-modos h2 { width: 100%; }
+  .device .b.mn-modo { flex: 1 1 0; flex-direction: column; text-align: center; justify-content: center; padding: .4em .3em; gap: .25em; min-height: 6.2em; }
+  .mn-modo .mn-txt { align-items: center; }
+  .mn-modo .mn-txt strong { font-size: .95em; }
+  .mn-modo .mn-txt small { display: none; }
+  .mn-grade { grid-auto-rows: minmax(4.6em, auto); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .device *, .device *::before, .device *::after { animation: none !important; transition: none !important; }
 }
@@ -1043,24 +1072,42 @@ function telaInicio() {
 }
 
 function telaMenu() {
-  const modo = m => btn('modo', m, icoTxt({ carrossel: 'img:carrossel', roda: 'svg:modoRoda', prancha: 'svg:modoPrancha' }[m], nomeModo(m)), '', `aria-pressed="${S.modo === m}"`);
-  const item = (destino, ico, txt) => btn('go', destino, icoTxt(ico, txt));
-  return `<div class="tela">${cabecalho('Menu')}
-    <div class="corpo">
-      <section class="secao" data-scan="2" data-nome="Modo de comunicar"><h2>Comunicar com</h2>
-        <div class="opcoes">${modo('carrossel')}${modo('roda')}${modo('prancha')}</div>
+  const MODOS = {
+    carrossel: { ico: 'img:carrossel', desc: 'Uma palavra por vez' },
+    roda: { ico: 'svg:modoRoda', desc: 'Palavras em volta do centro' },
+    prancha: { ico: 'svg:modoPrancha', desc: 'Grade por categorias' }
+  };
+  const modo = m => {
+    const atual = S.modo === m;
+    return btn('modo', m, `<span class="ico" aria-hidden="true">${pic(MODOS[m].ico)}</span><span class="mn-txt"><strong>${nomeModo(m)}</strong><small>${atual ? '✓ Em uso' : MODOS[m].desc}</small></span>`,
+      'mn-modo', `aria-pressed="${atual}" aria-label="${nomeModo(m)}: ${MODOS[m].desc}${atual ? ', em uso' : ''}"`);
+  };
+  const item = (destino, ico, txt, sub) => btn('go', destino, `<span class="ico" aria-hidden="true">${pic(ico)}</span><span class="mn-txt"><strong>${txt}</strong>${sub ? `<small>${sub}</small>` : ''}</span>`, 'mn-item');
+  const desafio = S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio';
+  return `<div class="tela">${cabecalho('Menu', 4)}
+    <div class="mn">
+      <section class="mn-col mn-modos" data-scan="1" data-nome="Como comunicar" aria-labelledby="mnModos">
+        <h2 id="mnModos">Como comunicar</h2>
+        ${modo('carrossel')}${modo('roda')}${modo('prancha')}
       </section>
-      <section class="secao" data-scan="3" data-nome="Para o cuidador"><h2>Para o cuidador</h2>
-        <div class="grade">
-          ${item('favoritos', 'img:estrela', 'Favoritas')}
-          ${item('personalizar', 'img:livro', 'Personalizar palavras')}
-          ${item('ajustes', 'img:config', 'Ajustes')}
-          ${item('desafio', 'img:alvo', S.perfil === 'junior' ? 'Jogos e desafios' : 'Desafio da comunicação')}
-          ${item('perfil', 'img:pessoa', 'Perfil')}
-          ${btn('figurasPerguntar', null, icoTxt('desenhar', S.figuras === '1' ? 'Versão com texto' : 'Versão com figuras'))}
-          ${item('sobre', 'svg:sobre', 'Sobre o Comunica')}
-        </div>
-      </section>
+      <div class="mn-col mn-dir">
+        <section class="mn-bloco" data-scan="2" data-nome="Para você" aria-labelledby="mnVoce">
+          <h2 id="mnVoce">Para você</h2>
+          <div class="mn-grade">
+            ${item('favoritos', 'img:estrela', 'Favoritas', `${S.favs.length} ${S.favs.length === 1 ? 'frase salva' : 'frases salvas'}`)}
+            ${item('desafio', 'img:alvo', desafio, `${S.estrelas} ${S.estrelas === 1 ? 'estrela' : 'estrelas'}`)}
+          </div>
+        </section>
+        <section class="mn-bloco mn-cuidador" data-scan="3" data-nome="Para o cuidador" aria-labelledby="mnCuidador">
+          <h2 id="mnCuidador">Para o cuidador</h2>
+          <div class="mn-grade">
+            ${item('personalizar', 'img:livro', 'Personalizar', 'Criar palavras')}
+            ${item('ajustes', 'img:config', 'Ajustes', 'Tela, voz e acesso')}
+            ${item('perfil', 'img:pessoa', 'Perfil', S.perfil === 'junior' ? 'Júnior' : 'Sênior')}
+            ${item('sobre', 'svg:sobre', 'Sobre', 'Como usar o app')}
+          </div>
+        </section>
+      </div>
     </div></div>`;
 }
 
@@ -1080,6 +1127,7 @@ function telaAjustes() {
       <section class="secao"><h2>Tela</h2>
         ${linha('Tamanho dos botões e letras', '', op('escala', '1', 'Normal', S.escala) + op('escala', '1.15', 'Grande', S.escala) + op('escala', '1.3', 'Maior', S.escala), 7)}
         ${linha('Tema', '', op('tema', 'escuro', 'Escuro', S.tema) + op('tema', 'claro', 'Claro', S.tema), 8)}
+        ${linha('Leitura', 'Só figuras: as palavras aparecem como figuras, e o nome é falado ao destacar', op('figuras', '0', 'Com texto', S.figuras) + op('figuras', '1', 'Só figuras', S.figuras), 8)}
       </section>
       <section class="secao"><h2>Acesso motor</h2>
         ${linha('Ignorar toques repetidos', 'Evita que um tremor conte como dois toques', op('debounce', '0', 'Desligado', S.debounce) + op('debounce', '300', '0,3 s', S.debounce) + op('debounce', '600', '0,6 s', S.debounce) + op('debounce', '1000', '1 s', S.debounce), 9)}
