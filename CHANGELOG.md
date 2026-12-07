@@ -4,6 +4,19 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.13.0] - 2026-12-07
+
+### Adicionado
+- **Deck de frases:** a terceira peça do aparelho, no formato de um stream deck, desenhada ao lado da tela na demonstração (no celular, fica embaixo).
+  - 8 botões (4 × 2) com figura e nome: primeiro as frases rápidas, depois as favoritas.
+  - Um toque fala a frase, que também aparece grande na tela principal para quem ouve.
+  - Com mais de 8 frases, o último botão vira "Mais" e mostra a página seguinte; na última, vira "Início".
+
+### Alterado
+- **Tela Comunicar mais simples:** a coluna de frases rápidas saiu e a área das palavras ficou mais larga.
+- **Início simples (opção B):** mostra só o botão "Comunicar agora".
+- A tela "Frases rápidas" explica que elas ficam nos primeiros botões do deck.
+
 ## [0.12.0] - 2026-12-07
 
 ### Alterado
@@ -205,6 +218,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.13.0]: ../../compare/v0.12.0...v0.13.0
 [0.12.0]: ../../compare/v0.11.1...v0.12.0
 [0.11.1]: ../../compare/v0.11.0...v0.11.1
 [0.11.0]: ../../compare/v0.10.0...v0.11.0

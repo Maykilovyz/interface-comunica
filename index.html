@@ -31,6 +31,36 @@ body {
 .dica { max-width: 1100px; font-size: 12.5px; color: #4a5866; text-align: center; margin: 0; }
 .dica kbd { background: #fff; border: 1px solid #b7c2ce; border-radius: 4px; padding: 0 5px; font-size: 12px; }
 
+/* ===== Palco: tela principal + deck de frases lado a lado (o deck desce quando não cabe) ===== */
+.palco { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 34px; width: 100%; }
+.deck {
+  --tecla: 84px; flex: none; box-sizing: border-box;
+  background: linear-gradient(160deg, #fbfcfd, #e4e8ed); border-radius: 22px; padding: 16px 20px 20px;
+  box-shadow: 0 1px 0 #fff inset, 0 18px 40px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
+  font-family: 'Baloo 2', 'Manrope', system-ui, sans-serif;
+}
+.deck-marca { margin: 0 0 12px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .18em; color: #3c4652; }
+.deck-teclas { display: grid; grid-template-columns: repeat(4, var(--tecla)); grid-auto-rows: var(--tecla); gap: 14px; }
+.deck-tecla {
+  all: unset; box-sizing: border-box; cursor: pointer; border-radius: 12px; padding: 6px 4px;
+  background: linear-gradient(170deg, #2a2f36, #0e1114); color: #fff;
+  box-shadow: 0 4px 0 #05070a, 0 6px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center;
+  transition: transform .08s, box-shadow .08s;
+}
+.deck-tecla:active, .deck-tecla.apertada { transform: translateY(3px); box-shadow: 0 1px 0 #05070a, 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+.deck-tecla:focus-visible { outline: 3px solid #2f8cff; outline-offset: 3px; }
+.deck-tecla .ico { width: 40px; height: 40px; display: grid; place-items: center; }
+.deck-tecla .ico img, .deck-tecla .ico svg { width: 100%; height: 100%; object-fit: contain; }
+.deck-tecla .ico svg.li { width: 30px; height: 30px; color: #fff; }
+.deck-tecla .rot { font-size: 12px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deck-tecla.fav .ico { width: 30px; height: 30px; }
+.deck-tecla.vazia { cursor: default; background: #1a1e23; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.deck-tecla.nav { background: linear-gradient(170deg, #34506e, #1b2f45); }
+.deck-pag { margin: 12px 0 0; text-align: center; font-size: 12px; font-weight: 700; color: #5b6875; }
+@media (max-width: 460px) { .deck { --tecla: calc((100vw - 32px - 40px - 42px) / 4); padding: 14px 20px 18px; } }
+
 /* ===== Aparelho ===== */
 .device {
   --escala: 1;
@@ -111,7 +141,7 @@ body {
   height: 100%; display: grid; gap: .75em; padding: .75em;
   grid-template-columns: 13em minmax(0, 1fr) 9.5em;
   grid-template-rows: 4.6em minmax(0, 1fr);
-  grid-template-areas: "menu frase falar" "rap modo edit";
+  grid-template-areas: "menu frase falar" "modo modo edit";
 }
 .c-menu { grid-area: menu; flex-direction: column; gap: .1em; }
 .c-menu .rot { font-size: 1.1em; }
@@ -151,8 +181,8 @@ body {
 @container device (orientation: portrait) {
   .com {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 4.3em auto auto minmax(0, 1fr) 4.3em;
-    grid-template-areas: "menu falar" "frase frase" "rap rap" "modo modo" "edit edit";
+    grid-template-rows: 4.3em auto minmax(0, 1fr) 4.3em;
+    grid-template-areas: "menu falar" "frase frase" "modo modo" "edit edit";
   }
   .c-frase { min-height: 4.3em; }
   .c-rapidas { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 4.3em); }
@@ -239,15 +269,11 @@ body {
 .aviso-tela { background: var(--sup2); border: 2px dashed var(--borda); border-radius: 1em; padding: 1.2em; font-size: 1.05em; }
 
 /* Início simples (opção B) */
-.ini-corpo { flex: 1; min-height: 0; display: grid; gap: .75em; padding: 0 .75em .75em; grid-template-columns: 1.15fr 1fr; }
+.ini-corpo { flex: 1; min-height: 0; display: grid; gap: .75em; padding: 0 .75em .75em; grid-template-columns: minmax(0, 1fr); }
 .ini-com { background: var(--acento); color: var(--acento-tinta); border-color: var(--acento); flex-direction: column; gap: .3em; font-size: 1.15em; }
 .ini-com .ico { font-size: 2.6em; }
 .ini-com strong { font-size: 1.35em; font-weight: 900; }
 .ini-com small { color: inherit; opacity: .85; }
-.ini-corpo .c-rapidas { grid-area: auto; }
-@container device (orientation: portrait) {
-  .ini-corpo { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-}
 
 /* Diálogo de confirmação */
 .dlg-fundo { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 1em; }
@@ -748,7 +774,7 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
 .device .tec[data-cols="8"] .tec-linha { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 /* Celular em pé: linhas fixas mais baixas e barra da frase com limite (rola por dentro), sobrando espaço para as palavras */
 @container device (orientation: portrait) {
-  .device .com { grid-template-rows: 4em auto auto minmax(0, 1fr) 3.6em; }
+  .device .com { grid-template-rows: 4em auto minmax(0, 1fr) 3.6em; }
   .device .c-frase { min-height: 3.6em; max-height: 22cqh; }
   .device .c-rapidas { grid-template-rows: repeat(2, 3.6em); }
   .device .c-rapidas .b, .device .c-edit .b, .device .c-menu, .device .c-falar { min-height: 0; }
@@ -854,9 +880,13 @@ svg.li.bi { width: 1.55em; height: 1.55em; }
   <div class="dev-grupo"><button data-dev="reiniciar">↺ Reabrir o app</button></div>
 </div>
 
+<div class="palco">
 <div class="device" id="device" data-tam="800x480" data-perfil="senior" data-tema="escuro">
   <div id="app" role="main"></div>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+</div>
+<!-- Deck de frases: terceira peça do aparelho (como um stream deck). Cada botão fala uma frase pronta. -->
+<section class="deck" id="deck" aria-label="Deck de frases"></section>
 </div>
 
 <p class="dica">
@@ -1337,7 +1367,6 @@ function telaComunicar() {
     ${btn('go', 'menu', `<span class="rot">${usaLinha() ? svgLinha('menu', 'bi') : svgFig(SVGS.menu).replace('<svg', '<svg class="bi"')}Menu</span><small>Modos e ajustes</small>`, 'c-menu', 'data-scan="5" data-nome="Menu"')}
     <div class="c-frase${S.exibindo ? ' exibindo' : ''}" aria-label="Minha frase" aria-live="polite">${barraHtml()}</div>
     ${btn(e.act, null, e.html, `c-falar ${e.cls}`, `data-scan="1" data-nome="Falar" aria-label="${esc(e.label)}" ${e.off ? 'aria-disabled="true"' : ''}`)}
-    ${rapidasHtml(2)}
     <section class="c-modo" data-scan="3" data-nome="Palavras" aria-label="${nomeModo(S.modo)}">${modo}</section>
     <div class="c-edit" data-scan="4" data-nome="Editar frase">
       ${btn('apagar', null, `${bi('apagar')}Apagar palavra`, '', vazia ? 'aria-disabled="true"' : '')}
@@ -1353,7 +1382,6 @@ function telaInicio() {
     <header class="cab">${btn('go', 'menu', `${usaLinha() ? svgLinha('menu', 'bi') : svgFig(SVGS.menu).replace('<svg', '<svg class="bi"')}Menu`, 'btn-menu', 'data-scan="3" data-nome="Menu"')}<h1><img class="logo" src="img/logo.webp" alt="${S.perfil === 'junior' ? 'Comunica Júnior' : 'Comunica'}"></h1></header>
     <div class="ini-corpo">
       ${btn('go', 'comunicar', `<span class="ico" aria-hidden="true">${usaLinha() ? svgLinha('comunicar') : pic('img:falar')}</span><strong>Comunicar agora</strong><small>Abre no ${nomeModo(S.modoPadrao)}</small>`, 'ini-com', 'data-scan="1" data-nome="Comunicar agora"')}
-      ${rapidasHtml(2)}
     </div>
     ${S.perfil === 'junior' ? '<img class="ini-guri" src="img/guri.webp" alt="">' : ''}
   </div>`;
@@ -1603,7 +1631,7 @@ function telaRapidas() {
   const fixa = r => `<div class="slot slot-fixo">${icoTxt(r.ico, r.label)}<small>Fixa</small></div>`;
   return `<div class="tela">${cabecalho('Frases rápidas')}
     <div class="corpo">
-      <p class="nota">Ficam sempre à esquerda da tela Comunicar e falam com um toque. Sim e Não não mudam de lugar. Toque em uma das outras para trocar.</p>
+      <p class="nota">Ficam nos primeiros botões do deck de frases e falam com um toque. Sim e Não não mudam de lugar. Toque em uma das outras para trocar.</p>
       <div class="rap-edit" data-scan="2" data-nome="Frases rápidas">${RAPIDAS.map((r, i) => i < 2 ? fixa(r)
         : btn('slotEscolher', i, `${icoTxt(r.ico, r.label)}<small>“${esc(r.fala)}”</small>`, 'slot', `aria-label="Trocar ${esc(r.label)}, que diz ${esc(r.fala)}"`)).join('')}</div>
     </div></div>`;
@@ -1675,8 +1703,41 @@ function render(volta = 0) {
   if (S.dialogo) $('[data-act="dlgNao"]', app).focus();
   else if (S.foco[S.tela]) $(S.foco[S.tela], app)?.focus({ preventScroll: true });
   renderDev();
+  renderDeck();
   reiniciarVarredura();
 }
+/* ---------------- Deck de frases ----------------
+   8 botões (4 × 2): primeiro as frases rápidas, depois as favoritas. Se não couberem todas,
+   o último botão vira "Mais" e mostra a página seguinte (volta à primeira no fim). */
+const DECK_TECLAS = 8;
+const deck = document.getElementById('deck');
+let deckHtml = '';
+function itensDeck() {
+  return [...RAPIDAS.map(r => ({ act: 'rapida', arg: r.id, ico: r.ico, label: r.label, fala: r.fala })),
+          ...S.favs.map(f => ({ act: 'favFalar', arg: f, ico: 'img:falar', label: f, fala: f, fav: true }))];
+}
+function renderDeck() {
+  const itens = itensDeck();
+  const porPag = itens.length > DECK_TECLAS ? DECK_TECLAS - 1 : DECK_TECLAS;
+  const pags = Math.max(1, Math.ceil(itens.length / porPag));
+  S.deckPag = Math.min(S.deckPag || 0, pags - 1);
+  const teclas = itens.slice(S.deckPag * porPag, (S.deckPag + 1) * porPag).map(it =>
+    `<button type="button" class="deck-tecla${it.fav ? ' fav' : ''}" data-act="${it.act}" data-arg="${esc(it.arg)}" aria-label="${esc(it.fala)}">`
+    + `<span class="ico" aria-hidden="true">${pic(it.ico)}</span><span class="rot">${esc(it.label)}</span></button>`);
+  while (teclas.length < porPag) teclas.push('<span class="deck-tecla vazia" aria-hidden="true"></span>');
+  if (pags > 1) teclas.push(`<button type="button" class="deck-tecla nav" data-act="deckPag" aria-label="Mais frases, página ${(S.deckPag + 1) % pags + 1} de ${pags}">`
+    + `<span class="ico" aria-hidden="true" style="font-size:30px;font-weight:900">${S.deckPag + 1 < pags ? '›' : '↺'}</span><span class="rot">${S.deckPag + 1 < pags ? 'Mais' : 'Início'}</span></button>`);
+  const html = `<p class="deck-marca">FRASES</p><div class="deck-teclas">${teclas.join('')}</div>`
+    + (pags > 1 ? `<p class="deck-pag">Página ${S.deckPag + 1} de ${pags}</p>` : '');
+  if (html !== deckHtml) { deckHtml = html; deck.innerHTML = html; } // só redesenha quando muda (frase salva, perfil, troca de frase)
+}
+deck.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'deckPag') { const n = Math.ceil(itensDeck().length / (DECK_TECLAS - 1)); S.deckPag = ((S.deckPag || 0) + 1) % n; renderDeck(); return; }
+  ACOES[b.dataset.act]?.(b.dataset.arg);
+});
+
 /* ---------------- Caber na tela ----------------
    Se a letra escolhida ou uma palavra comprida não couber, a interface diminui a letra só o necessário:
    nada fica cortado, escondido ou com um botão por cima do outro. */

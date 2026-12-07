@@ -26,8 +26,11 @@ Depois abrir http://127.0.0.1:8000/. O parâmetro `?abertura=0` pula a tela de a
 
 ## O que tem no protótipo
 
-- **Comunicar:** três modos para montar a frase (carrossel, teclado circular "roda" e prancha), barra da frase, FALAR e frases rápidas.
-  As palavras aparecem só com o nome, sem figura; o Menu, os botões e as frases rápidas têm figuras.
+- **Comunicar:** três modos para montar a frase (carrossel, teclado circular "roda" e prancha), barra da frase e FALAR.
+  As palavras aparecem só com o nome, sem figura; o Menu e os botões têm figuras.
+- **Deck de frases:** a terceira peça do aparelho, como um stream deck, desenhada ao lado da tela na demonstração.
+  São 8 botões (4 × 2): primeiro as frases rápidas, depois as favoritas. Cada botão fala a frase com um toque.
+  Se houver mais de 8 frases, o último botão vira "Mais" e mostra a página seguinte.
 - **Letras:** teclado em ordem alfabética para escrever palavras que não estão na lista.
 - **Desafio da comunicação:** jogo de aprendizagem sem erro.
 - **Telas do cuidador:**
