@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="c"><circle cx="64" cy="64" r="50"/></clipPath>
+<radialGradient id="s" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#24406a" stop-opacity=".14"/></radialGradient></defs>
+<g clip-path="url(#c)"><rect width="128" height="128" fill="#ffe08a"/>
+<path d="M64 14C40 40 40 88 64 114H14V14Z" fill="#a6d6f5"/><path d="M64 14c24 26 24 74 0 100h50V14Z" fill="#a9dca2"/>
+<circle cx="64" cy="64" r="50" fill="url(#s)"/>
+<circle cx="64" cy="64" r="46.5" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/></g>
+<path d="M64 14C40 40 40 88 64 114M64 14c24 26 24 74 0 100" fill="none" stroke="#24406a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64" cy="64" r="50" fill="none" stroke="#24406a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="44" cy="36" rx="12" ry="6.5" transform="rotate(-30 44 36)" fill="#fff" opacity=".85" filter="url(#b)"/></svg>

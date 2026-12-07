@@ -4,6 +4,17 @@ Todas as mudanças importantes do protótipo ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.12.0] - 2026-12-07
+
+### Alterado
+- **Figuras no estilo das ilustrações do app** (cores suaves, contorno azul-escuro fino e brilho), seguindo a seta do Voltar e o alto-falante do Falar.
+  - **Categorias da prancha, nos dois perfis:** Básico (o menino do app), Necessidades (copo d'água), Sentimentos (carinha feliz), Pessoas (pai e mãe do app), Lugares (casinha) e Atividades (bola).
+  - **Perfil Júnior:** frases rápidas (Sim, Não, Ajuda, Dor, Água, Banheiro e as opções para trocar), figuras do Desafio e, no Menu, Teclado circular, Prancha e Sobre.
+- A estrela de Favoritas na prancha agora é a mesma do Menu: colorida no Júnior e de linha no Sênior.
+
+### Adicionado
+- Figura para a frase rápida "Mudar de posição", que não tinha nenhuma.
+
 ## [0.11.1] - 2026-12-06
 
 ### Alterado
@@ -194,6 +205,7 @@ Resultado da mega bateria de testes.
   - tamanho da letra.
 - **Entradas:** toque, teclado, joystick e acionador com varredura.
 
+[0.12.0]: ../../compare/v0.11.1...v0.12.0
 [0.11.1]: ../../compare/v0.11.0...v0.11.1
 [0.11.0]: ../../compare/v0.10.0...v0.11.0
 [0.10.0]: ../../compare/v0.9.2...v0.10.0
